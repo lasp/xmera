@@ -72,7 +72,7 @@ def sc_translation(show_plots):
     # Create test thread
     test_process_rate = macros.sec2nano(0.01)  # update process rate update time
     test_proc = unit_test_sim.CreateNewProcess(unit_process_name)
-    test_proc.addTask(unit_test_sim.CreateNewTask(unit_task_name, test_process_rate))
+    test_proc.addTask(unit_task_name, test_process_rate)
 
     # Add test module to runtime call list
     unit_test_sim.AddModelToTask(unit_task_name, sc_object)
@@ -199,7 +199,7 @@ def sc_trans_and_rotation(show_plots):
     # Create test thread
     test_process_rate = macros.sec2nano(0.001)  # update process rate update time
     test_proc = unit_test_sim.CreateNewProcess(unit_process_name)
-    test_proc.addTask(unit_test_sim.CreateNewTask(unit_task_name, test_process_rate))
+    test_proc.addTask(unit_task_name, test_process_rate)
 
     # Add test module to runtime call list
     unit_test_sim.AddModelToTask(unit_task_name, sc_object)
@@ -374,7 +374,7 @@ def sc_rotation(show_plots):
     time_step = 0.001
     test_process_rate = macros.sec2nano(time_step)  # update process rate update time
     test_proc = unit_test_sim.CreateNewProcess(unit_process_name)
-    test_proc.addTask(unit_test_sim.CreateNewTask(unit_task_name, test_process_rate))
+    test_proc.addTask(unit_task_name, test_process_rate)
 
     # Add test module to runtime call list
     unit_test_sim.AddModelToTask(unit_task_name, sc_object)
@@ -594,7 +594,7 @@ def sc_trans_boe(show_plots):
     time_step = 0.1
     test_process_rate = macros.sec2nano(time_step)  # update process rate update time
     test_proc = unit_test_sim.CreateNewProcess(unit_process_name)
-    test_proc.addTask(unit_test_sim.CreateNewTask(unit_task_name, test_process_rate))
+    test_proc.addTask(unit_task_name, test_process_rate)
 
     # Add test module to runtime call list
     unit_test_sim.AddModelToTask(unit_task_name, sc_object)
@@ -735,7 +735,7 @@ def sc_point_b_vs_point_c(show_plots):
     # Create test thread
     test_process_rate = macros.sec2nano(0.01)  # update process rate update time
     test_proc = unit_test_sim.CreateNewProcess(unit_process_name)
-    test_proc.addTask(unit_test_sim.CreateNewTask(unit_task_name, test_process_rate))
+    test_proc.addTask(unit_task_name, test_process_rate)
 
     # Add test module to runtime call list
     unit_test_sim.AddModelToTask(unit_task_name, sc_object)
@@ -788,7 +788,7 @@ def sc_point_b_vs_point_c(show_plots):
     # Create test thread
     test_process_rate = macros.sec2nano(0.01)  # update process rate update time
     test_proc = unit_test_sim.CreateNewProcess(unit_process_name)
-    test_proc.addTask(unit_test_sim.CreateNewTask(unit_task_name, test_process_rate))
+    test_proc.addTask(unit_task_name, test_process_rate)
 
     # Add test module to runtime call list
     unit_test_sim.AddModelToTask(unit_task_name, sc_object)
@@ -895,7 +895,7 @@ def sc_optional_ref(show_plots, accuracy):
     time_step = 0.1
     test_process_rate = macros.sec2nano(time_step)  # update process rate update time
     test_proc = unit_test_sim.CreateNewProcess(unit_process_name)
-    test_proc.addTask(unit_test_sim.CreateNewTask(unit_task_name, test_process_rate))
+    test_proc.addTask(unit_task_name, test_process_rate)
 
     # Add test module to runtime call list
     unit_test_sim.AddModelToTask(unit_task_name, sc_object)
@@ -996,7 +996,7 @@ def sc_accum_dv():
     time_step = 0.1
     test_process_rate = macros.sec2nano(time_step)  # update process rate update time
     test_proc = unit_test_sim.CreateNewProcess(unit_process_name)
-    test_proc.addTask(unit_test_sim.CreateNewTask(unit_task_name, test_process_rate))
+    test_proc.addTask(unit_task_name, test_process_rate)
 
     # Add test module to runtime call list
     unit_test_sim.AddModelToTask(unit_task_name, sc_object)
@@ -1074,7 +1074,7 @@ def sc_accum_dv_ext_force():
     time_step = 0.1
     test_process_rate = macros.sec2nano(time_step)  # update process rate update time
     test_proc = unit_test_sim.CreateNewProcess(unit_process_name)
-    test_proc.addTask(unit_test_sim.CreateNewTask(unit_task_name, test_process_rate))
+    test_proc.addTask(unit_task_name, test_process_rate)
 
     # Add test module to runtime call list
     unit_test_sim.AddModelToTask(unit_task_name, sc_object)
@@ -1125,7 +1125,7 @@ def test_spacecraft_free_fall_delta_v(show_plots):
     time_step = 1.0
     unit_test_sim = SimulationBaseClass.SimBaseClass()
     test_proc = unit_test_sim.CreateNewProcess("TestProcess")
-    test_proc.addTask(unit_test_sim.CreateNewTask("unitTask", macros.sec2nano(time_step)))
+    test_proc.addTask("unitTask", macros.sec2nano(time_step))
 
     sc_object = spacecraft.Spacecraft()
     sc_object.hub.mHub = 512.0
