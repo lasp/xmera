@@ -124,18 +124,7 @@ def log(level, message, name=""):
 );
 
 %pythoncode %{
-from xmera.architecture.cSysModel import (
-    _SysModel,
-    BSKLogger,
-    BSK_DEBUG,
-    BSK_INFORMATION,
-    BSK_WARNING,
-    BSK_ERROR,
-    BSK_SILENT,
-    setDefaultLogLevel,
-    getDefaultLogLevel,
-    printDefaultLogLevel,
-)
+from xmera.architecture.cSysModel import _SysModel
 
 class SuperInitChecker(type):
 
