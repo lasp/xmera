@@ -2,6 +2,14 @@
 // Copyright (c) 2022, Autonomous Vehicle System Lab, University of Colorado at Boulder
 // Copyright (c) 2025, Laboratory for Atmospheric and Space Physics, University of Colorado at Boulder
 
+// MSVC for ARM64 does not optimize away the evaluator copies of Eigen's unrolled reductions. With the default
+// unrolling, every 3x3 product in updateContributions becomes long runs of loads and stores, the function
+// compiles to about 2.4 MB, and the simulation runs several times slower. Rolled reductions avoid it. This must
+// come before any Eigen header.
+#if defined(_MSC_VER) && defined(_M_ARM64) && !defined(EIGEN_UNROLLING_LIMIT)
+#define EIGEN_UNROLLING_LIMIT 0
+#endif
+
 #include "spinningBodyTwoDOFStateEffector.h"
 
 #include <architecture/utilities/eigenSupport.h>
