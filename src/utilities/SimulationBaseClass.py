@@ -367,27 +367,25 @@ class SimBaseClass:
         """
         self.initializeEventChecks()
 
-        nextStopTime = self.TotalSim.next_update()
-        progressBar = SimulationProgressBar(self.StopTime, self.showProgressBar)
-        while self.TotalSim.next_update() <= self.StopTime and not self.terminate:
-            if 0 <= self.nextEventTime <= self.lastUpdateTime:
-                self.nextEventTime = self.checkEvents()
-                self.nextEventTime = self.nextEventTime if self.nextEventTime >= self.TotalSim.next_update() else self.TotalSim.next_update()
-            if 0 <= self.nextEventTime < nextStopTime:
-                nextStopTime = self.nextEventTime
-
-            if self.terminate:
-                break
-
-            self.lastUpdateTime = self.TotalSim.next_update()
-            sim_model.step_until(self.TotalSim, nextStopTime)
+        with SimulationProgressBar(self.StopTime, self.showProgressBar) as progressBar:
             progressBar.update(self.lastUpdateTime)
 
-            nextStopTime = self.StopTime
-            nextStopTime = nextStopTime if nextStopTime >= self.TotalSim.next_update() else self.TotalSim.next_update()
+            while self.lastUpdateTime < self.StopTime and not self.terminate:
+                # Take as large a simulation step as we can.
+                self.lastUpdateTime = min(self.StopTime, self.nextEventTime)
+                progressBar.update(self.lastUpdateTime)
+
+                sim_model.step_until(self.TotalSim, self.lastUpdateTime)
+                nextUpdateTime = self.TotalSim.next_update()
+
+                # Check any event that occurs between now and the next simulation step.
+                while 0 <= self.nextEventTime <= min(self.StopTime, nextUpdateTime) and not self.terminate:
+                    self.lastUpdateTime = self.nextEventTime
+                    progressBar.update(self.lastUpdateTime)
+
+                    self.nextEventTime = self.checkEvents()
+
         self.terminate = False
-        progressBar.markComplete()
-        progressBar.close()
 
     def singleStepProcesses(self):
         sim_model.step_next_update(self.TotalSim)
@@ -453,7 +451,7 @@ class SimBaseClass:
         for key, value in self.eventMap.items():
             value.methodizeEvent()
             self.eventList.append(value)
-        self.nextEventTime = 0
+        self.nextEventTime = self.lastUpdateTime
 
     def checkEvents(self):
         nextTime = -1
