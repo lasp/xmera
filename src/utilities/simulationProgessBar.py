@@ -10,6 +10,14 @@ class SimulationProgressBar:
         self.enable = enable
         self.p = self.pbar()
 
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        if exc_type is None:
+            self.markComplete()
+        self.close()
+
     def pbar(self):
         return tqdm(
             total=self.max_value,
