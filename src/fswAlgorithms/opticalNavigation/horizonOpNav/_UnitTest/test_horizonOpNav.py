@@ -248,15 +248,15 @@ def horizonOpNav_update():
        384., 189., 384., 190., 385., 191., 385., 192., 386.]
 
     # Create the input messages.
-    inputCamera = messaging.CameraConfigMsgPayload()
+    inputCamera = messaging.CameraModelMsgPayload()
     inputLimbMsg = messaging.OpNavLimbMsgPayload()
     inputAtt = messaging.NavAttMsgPayload()
 
     # Set camera
-    inputCamera.fieldOfView = 2.0 * np.arctan(10*1e-3 / 2.0 / 1. )  # 2*arctan(s/2 / f)
+    inputCamera.fieldOfView = [2.0 * np.arctan(10*1e-3 / 2.0 / 1. )] * 2  # 2*arctan(s/2 / f)
     inputCamera.resolution = [512, 512]
-    inputCamera.sigma_CB = [1.,0.2,0.3]
-    camInMsg = messaging.CameraConfigMsg().write(inputCamera)
+    inputCamera.bodyToCameraMrp = [1.,0.2,0.3]
+    camInMsg = messaging.CameraModelMsg().write(inputCamera)
     opNav.cameraConfigInMsg.subscribeTo(camInMsg)
 
     # Set circles
@@ -294,7 +294,7 @@ def horizonOpNav_update():
 
     numPoints = int(len(inputPoints)/2)
 
-    CB = rbk.MRP2C(inputCamera.sigma_CB)
+    CB = rbk.MRP2C(inputCamera.bodyToCameraMrp)
     BN = rbk.MRP2C(inputAtt.sigma_BN)
     CN = np.dot(CB,BN)
     B = np.dot(Q, CN.T)
@@ -303,8 +303,8 @@ def horizonOpNav_update():
     alpha =0
     up = inputCamera.resolution[0] / 2
     vp = inputCamera.resolution[1] / 2
-    pX = 2. * np.tan(inputCamera.fieldOfView * inputCamera.resolution[0] / inputCamera.resolution[1] / 2.0)
-    pY = 2. * np.tan(inputCamera.fieldOfView / 2.0)
+    pX = 2. * np.tan(inputCamera.fieldOfView[1] * inputCamera.resolution[0] / inputCamera.resolution[1] / 2.0)
+    pY = 2. * np.tan(inputCamera.fieldOfView[1] / 2.0)
     d_x = inputCamera.resolution[0] / pX
     d_y = inputCamera.resolution[1] / pY
 

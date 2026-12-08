@@ -98,7 +98,7 @@ void HeadingSuKF::updateState(uint64_t callTime) {
 
     HeadingFilterMsgPayload headingDataOutBuffer = {};
     OpNavMsgPayload opnavOutputBuffer = {};
-    CameraConfigMsgPayload cameraConfig = {};
+    CameraModelMsgPayload cameraConfig = {};
     /*! - Read the input parsed heading sensor data message*/
     ClockTime = 0;
 
@@ -162,7 +162,7 @@ void HeadingSuKF::updateState(uint64_t callTime) {
     v3Scale(-this->rNorm, opnavOutputBuffer.r_BN_B, opnavOutputBuffer.r_BN_B);
     if (this->putInCameraFrame == 1) {
         double dcm_CB[3][3], tempCovar[3][3];
-        MRP2C(cameraConfig.sigma_CB, dcm_CB);
+        MRP2C(cameraConfig.bodyToCameraMrp, dcm_CB);
         m33tMultV3(dcm_CB, opnavOutputBuffer.r_BN_B, opnavOutputBuffer.r_BN_C);
         m33MultM33(dcm_CB, RECAST3X3 this->covar, tempCovar);
         m33MultM33t(tempCovar, dcm_CB, RECAST3X3 opnavOutputBuffer.covar_C);

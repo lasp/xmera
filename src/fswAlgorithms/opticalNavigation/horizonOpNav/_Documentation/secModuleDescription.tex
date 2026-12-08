@@ -18,7 +18,7 @@ This converter module processes the output of a limb finding method to extract s
 Messages read:
 
 \begin{itemize}
-\item CameraConfigMsgPayload: containing focal length, resolution, and sensor size. These values are needed for the following computations. Notably the camera frame relative to the body frame is used.
+\item CameraModelMsgPayload: containing focal length, resolution, and sensor size. These values are needed for the following computations. Notably the camera frame relative to the body frame is used.
 \item LimbInMsgPayload: Limb points, and uncertainty around these values in pixels. 
 \item NavAttMsgPayload: Used for the spacecraft attitude. This allows to move from the body frame to the inertial frame.
 \end{itemize}

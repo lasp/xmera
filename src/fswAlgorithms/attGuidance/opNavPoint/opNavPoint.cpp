@@ -72,7 +72,7 @@ void OpNavPoint::updateState(uint64_t callTime) {
     double omega_RN_B[3]; /* r/s local copy of the desired reference frame rate */
     double dcm_BN[3][3], dcm_CB[3][3], dcm_CN[3][3];
     NavAttMsgPayload localImuDataInBuffer;
-    CameraConfigMsgPayload cameraSpecs;
+    CameraModelMsgPayload cameraSpecs;
 
     /*! - Read the current target vector estimate*/
     opNavMsg = this->opnavDataInMsg();
@@ -87,7 +87,7 @@ void OpNavPoint::updateState(uint64_t callTime) {
 
     v3Copy(localImuDataInBuffer.omega_BN_B, omega_BN_B);
     MRP2C(localImuDataInBuffer.sigma_BN, dcm_BN);
-    MRP2C(cameraSpecs.sigma_CB, dcm_CB);
+    MRP2C(cameraSpecs.bodyToCameraMrp, dcm_CB);
     m33MultM33(dcm_CB, dcm_BN, dcm_CN);
     /*! Compute the current error vector if it is valid. This checks for a valid, non-stale, previous message, or a new
      * fresh measurement.*/

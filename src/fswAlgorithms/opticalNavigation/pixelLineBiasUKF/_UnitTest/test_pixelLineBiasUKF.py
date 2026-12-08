@@ -145,9 +145,9 @@ def relOD_method_test(show_plots):
     data.attInfo = att
 
     # Set up a camera message
-    cam = messaging.CameraConfigMsgPayload()
-    cam.sigma_CB = [-0.2, 0., 0.3]
-    cam.fieldOfView = 2.0 * np.arctan(10*1e-3 / 2.0 / (1.*1e-3) )  # 2*arctan(s/2 / f)
+    cam = messaging.CameraModelMsgPayload()
+    cam.bodyToCameraMrp = [-0.2, 0., 0.3]
+    cam.fieldOfView = [2.0 * np.arctan(10*1e-3 / 2.0 / (1.*1e-3) )] * 2  # 2*arctan(s/2 / f)
     cam.resolution = [512, 512]
     data.cameraSpecs = cam
 
@@ -168,12 +168,12 @@ def relOD_method_test(show_plots):
     yMeasOut = data.yMeas
     expectedMeas = np.zeros([6, 2*len(state)+1])
 
-    dcm_CB = rbk.MRP2C(cam.sigma_CB)
+    dcm_CB = rbk.MRP2C(cam.bodyToCameraMrp)
     dcm_BN = rbk.MRP2C(att.sigma_BN)
     dcm_CN = np.dot(dcm_CB, dcm_BN)
 
-    pX = 2. * np.tan(cam.fieldOfView * cam.resolution[0] / cam.resolution[1] / 2.0)
-    pY = 2. * np.tan(cam.fieldOfView / 2.0)
+    pX = 2. * np.tan(cam.fieldOfView[1] * cam.resolution[0] / cam.resolution[1] / 2.0)
+    pY = 2. * np.tan(cam.fieldOfView[1] / 2.0)
     X = pX / cam.resolution[0]
     Y = pY / cam.resolution[1]
     planetRad = 3396.19
@@ -241,14 +241,14 @@ def StatePropRelOD(show_plots, dt):
     setupFilterData(module)
 
     # Create the input messages.
-    inputCamera = messaging.CameraConfigMsgPayload()
+    inputCamera = messaging.CameraModelMsgPayload()
     inputAtt = messaging.NavAttMsgPayload()
 
     # Set camera
-    inputCamera.fieldOfView = 2.0 * np.arctan(10*1e-3 / 2.0 / 0.01)  # 2*arctan(s/2 / f)
+    inputCamera.fieldOfView = [2.0 * np.arctan(10*1e-3 / 2.0 / 0.01)] * 2  # 2*arctan(s/2 / f)
     inputCamera.resolution = [512, 512]
-    inputCamera.sigma_CB = [1., 0.3, 0.1]
-    camInMsg = messaging.CameraConfigMsg().write(inputCamera)
+    inputCamera.bodyToCameraMrp = [1., 0.3, 0.1]
+    camInMsg = messaging.CameraModelMsg().write(inputCamera)
     module.cameraConfigInMsg.subscribeTo(camInMsg)
 
     # Set attitude

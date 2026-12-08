@@ -7,7 +7,7 @@
 
 #include <architecture/_GeneralModuleFiles/sys_model.h>
 #include <architecture/messaging/messaging.h>
-#include <architecture/msgPayloadDef/CameraConfigMsgPayload.h>
+#include <architecture/msgPayloadDef/CameraModelMsgPayload.h>
 #include <architecture/msgPayloadDef/NavAttMsgPayload.h>
 #include <architecture/msgPayloadDef/NavTransMsgPayload.h>
 #include <architecture/msgPayloadDef/OpNavCirclesMsgPayload.h>
@@ -32,7 +32,7 @@ public:
     Message<NavTransMsgPayload> navStateOutMsg;             //!< navigation translation output message
     Message<PixelLineFilterMsgPayload> filtDataOutMsg;      //!< output filter data message
     ReadFunctor<OpNavCirclesMsgPayload> circlesInMsg;       //!< [-] input messages with circles information
-    ReadFunctor<CameraConfigMsgPayload> cameraConfigInMsg;  //!< camera config input message
+    ReadFunctor<CameraModelMsgPayload> cameraConfigInMsg;  //!< camera config input message
     ReadFunctor<NavAttMsgPayload> attInMsg;                 //!< attitude input message
 
     int moduleId;  //!< module ID
@@ -82,7 +82,7 @@ public:
     double maxTimeJump;          //!< [s] Maximum time jump to allow in propagation
 
     OpNavCirclesMsgPayload circlesInBuffer;  //!< [-] ST sensor data read in from message bus
-    CameraConfigMsgPayload cameraSpecs;      //!< [-] Camera specs for nav
+    CameraModelMsgPayload cameraSpecs;      //!< [-] Camera specs for nav
     NavAttMsgPayload attInfo;                //!< [-] Att info for frame transformation
 };
 

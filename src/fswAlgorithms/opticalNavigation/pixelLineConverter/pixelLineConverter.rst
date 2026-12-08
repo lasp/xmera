@@ -31,7 +31,7 @@ provides information on what this message is used for.
       - :ref:`OpNavMsgPayload`
       - optical navigation output message
     * - cameraConfigInMsg
-      - :ref:`CameraConfigMsgPayload`
+      - :ref:`CameraModelMsgPayload`
       - camera config input message
     * - attInMsg
       - :ref:`NavAttMsgPayload`

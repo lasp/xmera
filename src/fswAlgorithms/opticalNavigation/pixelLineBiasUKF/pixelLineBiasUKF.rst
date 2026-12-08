@@ -31,7 +31,7 @@ provides information on what this message is used for.
       - :ref:`OpNavCirclesMsgPayload`
       - input messages with circles information
     * - cameraConfigInMsg
-      - :ref:`CameraConfigMsgPayload`
+      - :ref:`CameraModelMsgPayload`
       - camera config input message
     * - attInMsg
       - :ref:`NavAttMsgPayload`

@@ -111,14 +111,14 @@ def faultdetection(show_plots, r_c1, r_c2, valid1, valid2, faultMode):
     # Create the input messages.
     inputPrimary = messaging.OpNavMsgPayload()
     inputSecondary = messaging.OpNavMsgPayload()
-    inputCamera = messaging.CameraConfigMsgPayload()
+    inputCamera = messaging.CameraModelMsgPayload()
     inputAtt = messaging.NavAttMsgPayload()
 
     # Set camera
-    inputCamera.fieldOfView = 2.0 * np.arctan(10*1e-3 / 2.0 / (1.*1e-3) )  # 2*arctan(s/2 / f)
+    inputCamera.fieldOfView = [2.0 * np.arctan(10*1e-3 / 2.0 / (1.*1e-3) )] * 2  # 2*arctan(s/2 / f)
     inputCamera.resolution = [512, 512]
-    inputCamera.sigma_CB = [1.,0.3,0.1]
-    camInMsg = messaging.CameraConfigMsg().write(inputCamera)
+    inputCamera.bodyToCameraMrp = [1.,0.3,0.1]
+    camInMsg = messaging.CameraModelMsg().write(inputCamera)
     faults.cameraConfigInMsg.subscribeTo(camInMsg)
 
     # Set attitude
@@ -127,7 +127,7 @@ def faultdetection(show_plots, r_c1, r_c2, valid1, valid2, faultMode):
     faults.attInMsg.subscribeTo(attInMsg)
 
     BN = rbk.MRP2C(inputAtt.sigma_BN)
-    CB = rbk.MRP2C(inputCamera.sigma_CB)
+    CB = rbk.MRP2C(inputCamera.bodyToCameraMrp)
     NC = np.dot(BN.T, CB.T)
     # Set primary
     inputPrimary.r_BN_C = r_c1

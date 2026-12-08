@@ -121,8 +121,8 @@ def pointCloudTriangulationTestFunction(show_plots, p1_n, p2_cam, p3_scRot, accu
     keyPointsInMsgData = messaging.PairedKeyPointsMsgPayload()
     keyPointsInMsg = messaging.PairedKeyPointsMsg().write(keyPointsInMsgData)
 
-    cameraConfigInMsgData = messaging.CameraConfigMsgPayload()
-    cameraConfigInMsg = messaging.CameraConfigMsg().write(cameraConfigInMsgData)
+    cameraConfigInMsgData = messaging.CameraModelMsgPayload()
+    cameraConfigInMsg = messaging.CameraModelMsg().write(cameraConfigInMsgData)
 
     # subscribe input messages to module
     module.ephemerisInMsg.subscribeTo(ephemerisInMsg)
@@ -219,11 +219,11 @@ def pointCloudTriangulationTestFunction(show_plots, p1_n, p2_cam, p3_scRot, accu
         keyPointsInMsgData.keyPointsFound = numberOfPoints
         keyPointsInMsg.write(keyPointsInMsgData, unitTestSim.TotalSim.getCurrentNanos())
 
-        cameraConfigInMsgData.cameraID = ID
-        cameraConfigInMsgData.fieldOfView = fov
+        cameraConfigInMsgData.cameraId = ID
+        cameraConfigInMsgData.fieldOfView = [fov * res[0] / res[1], fov]
         cameraConfigInMsgData.resolution = res
-        cameraConfigInMsgData.cameraPos_B = r_CB_B
-        cameraConfigInMsgData.sigma_CB = sigma_CB
+        cameraConfigInMsgData.cameraBodyFramePosition = r_CB_B
+        cameraConfigInMsgData.bodyToCameraMrp = sigma_CB
         cameraConfigInMsg.write(cameraConfigInMsgData, unitTestSim.TotalSim.getCurrentNanos())
 
         unitTestSim.ConfigureStopTime(i * testProcessRate)

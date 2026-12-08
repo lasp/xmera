@@ -83,7 +83,7 @@ void VisualOdometry::updateState(uint64_t currentSimNanos) {
 void VisualOdometry::computeCameraMatrix() {
     // camera parameters
     double alpha = 0;
-    double fieldOfView = this->cameraBuffer.fieldOfView;
+    double fieldOfView = this->cameraBuffer.fieldOfView[0];
     double resolutionX = this->cameraBuffer.resolution[0];
     double resolutionY = this->cameraBuffer.resolution[1];
     double pX = 2. * tan(fieldOfView / 2.0);
@@ -102,7 +102,7 @@ void VisualOdometry::computeCameraMatrix() {
 */
 void VisualOdometry::computeAframeDCM() {
     double CB_temp[3][3];
-    MRP2C(this->cameraBuffer.sigma_CB, CB_temp);
+    MRP2C(this->cameraBuffer.bodyToCameraMrp, CB_temp);
     Eigen::Matrix3d CB = cArrayToEigenMatrix3(*CB_temp);
 
     double Bkmin1N_temp[3][3];
@@ -289,7 +289,7 @@ bool VisualOdometry::readMessages() {
 */
 void VisualOdometry::writeMessages(Eigen::Vector3d sprime, Eigen::Matrix3d covar, uint64_t currentSimNanos) {
     this->dirMotionBuffer.valid = this->keyPointBuffer.valid;
-    this->dirMotionBuffer.cameraID = this->cameraBuffer.cameraID;
+    this->dirMotionBuffer.cameraID = this->cameraBuffer.cameraId;
     this->dirMotionBuffer.timeOfDirectionEstimate = this->keyPointBuffer.timeTag_secondImage;
     Eigen::Vector3d sprime_hat;
     sprime_hat = sprime / sprime.norm();

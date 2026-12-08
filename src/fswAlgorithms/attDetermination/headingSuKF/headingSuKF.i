@@ -19,4 +19,4 @@
 %include <architecture/msgPayloadDef/VehicleConfigMsgPayload.h>
 %include <architecture/msgPayloadDef/HeadingFilterMsgPayload.h>
 %include <architecture/msgPayloadDef/OpNavMsgPayload.h>
-%include <architecture/msgPayloadDef/CameraConfigMsgPayload.h>
+%include <architecture/msgPayloadDef/CameraModelMsgPayload.h>

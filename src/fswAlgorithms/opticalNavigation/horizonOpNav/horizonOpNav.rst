@@ -26,7 +26,7 @@ provides information on what this message is used for.
       - :ref:`OpNavMsgPayload`
       - output navigation message for relative position
     * - cameraConfigInMsg
-      - :ref:`CameraConfigMsgPayload`
+      - :ref:`CameraModelMsgPayload`
       - camera config input message
     * - attInMsg
       - :ref:`NavAttMsgPayload`

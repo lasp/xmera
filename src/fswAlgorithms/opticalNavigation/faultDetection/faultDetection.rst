@@ -23,7 +23,7 @@ The following table lists all the module input and output messages.  The module 
         +------------------------+---------------------------------+---------------------------------------------------+
         | navMeasSecondaryInMsg  | :ref:`OpNavMsgPayload`          | Input secondary nav message                       |
         +------------------------+---------------------------------+---------------------------------------------------+
-        | cameraConfigInMsg      | :ref:`CameraConfigMsgPayload`   | Input camera message                              |
+        | cameraConfigInMsg      | :ref:`CameraModelMsgPayload`    | Input camera message                              |
         +------------------------+---------------------------------+---------------------------------------------------+
         | attInMsg               | :ref:`NavAttMsgPayload`         | Input attitude message                            |
         +------------------------+---------------------------------+---------------------------------------------------+

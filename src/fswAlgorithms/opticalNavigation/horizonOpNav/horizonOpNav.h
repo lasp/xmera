@@ -7,7 +7,7 @@
 
 #include <architecture/_GeneralModuleFiles/sys_model.h>
 #include <architecture/messaging/messaging.h>
-#include <architecture/msgPayloadDef/CameraConfigMsgPayload.h>
+#include <architecture/msgPayloadDef/CameraModelMsgPayload.h>
 #include <architecture/msgPayloadDef/NavAttMsgPayload.h>
 #include <architecture/msgPayloadDef/OpNavLimbMsgPayload.h>
 #include <architecture/msgPayloadDef/OpNavMsgPayload.h>
@@ -23,7 +23,7 @@ public:
     void updateState(uint64_t callTime) override;
 
     Message<OpNavMsgPayload> opNavOutMsg;                   //!< [-] output navigation message for relative position
-    ReadFunctor<CameraConfigMsgPayload> cameraConfigInMsg;  //!< camera config input message
+    ReadFunctor<CameraModelMsgPayload> cameraConfigInMsg;  //!< camera config input message
     ReadFunctor<NavAttMsgPayload> attInMsg;                 //!< attitude input message
     ReadFunctor<OpNavLimbMsgPayload> limbInMsg;             //!< limb input message
 

@@ -6,7 +6,7 @@
 
 #include <architecture/_GeneralModuleFiles/sys_model.h>
 #include <architecture/messaging/messaging.h>
-#include <architecture/msgPayloadDef/CameraConfigMsgPayload.h>
+#include <architecture/msgPayloadDef/CameraModelMsgPayload.h>
 #include <architecture/msgPayloadDef/CameraLocalizationMsgPayload.h>
 #include <architecture/msgPayloadDef/PairedKeyPointsMsgPayload.h>
 #include <architecture/msgPayloadDef/PointCloudMsgPayload.h>
@@ -29,7 +29,7 @@ public:
 
     ReadFunctor<PointCloudMsgPayload> pointCloudInMsg;           //!< point cloud input message
     ReadFunctor<PairedKeyPointsMsgPayload> keyPointsInMsg;       //!< key (feature) points input message
-    ReadFunctor<CameraConfigMsgPayload> cameraConfigInMsg;       //!< camera configuration input message
+    ReadFunctor<CameraModelMsgPayload> cameraConfigInMsg;       //!< camera configuration input message
     Message<CameraLocalizationMsgPayload> cameraLocationOutMsg;  //!< estimated camera location output message
 
 

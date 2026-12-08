@@ -24,7 +24,7 @@ provides information on what this message is used for.
       - :ref:`PairedKeyPointsMsgPayload`
       - Key points matched between two images input message
     * - cameraConfigInMsg
-      - :ref:`CameraConfigMsgPayload`
+      - :ref:`CameraModelMsgPayload`
       - camera configuration input message
     * - dirOfMotionMsgOutput
       - :ref:`DirectionOfMotionMsgPayload`

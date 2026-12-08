@@ -6,7 +6,7 @@
 
 #include <architecture/_GeneralModuleFiles/sys_model.h>
 #include <architecture/messaging/messaging.h>
-#include <architecture/msgPayloadDef/CameraConfigMsgPayload.h>
+#include <architecture/msgPayloadDef/CameraModelMsgPayload.h>
 #include <architecture/msgPayloadDef/DirectionOfMotionMsgPayload.h>
 #include <architecture/msgPayloadDef/EphemerisMsgPayload.h>
 #include <architecture/msgPayloadDef/PairedKeyPointsMsgPayload.h>
@@ -27,7 +27,7 @@ public:
     void updateState(uint64_t currentSimNanos) override;
 
     ReadFunctor<PairedKeyPointsMsgPayload> keyPointPairInMsg;  //!< translational navigation input message
-    ReadFunctor<CameraConfigMsgPayload> cameraConfigInMsg;
+    ReadFunctor<CameraModelMsgPayload> cameraConfigInMsg;
     Message<DirectionOfMotionMsgPayload> dirOfMotionMsgOutput;  //!< lambert problem output message
 
 
@@ -52,7 +52,7 @@ private:
     Eigen::Matrix3d computeCovariance() const;
 
     PairedKeyPointsMsgPayload keyPointBuffer;
-    CameraConfigMsgPayload cameraBuffer;
+    CameraModelMsgPayload cameraBuffer;
     DirectionOfMotionMsgPayload dirMotionBuffer;
 
     int numberFeatures;

@@ -64,7 +64,7 @@ void InitializeICP::normalizePointCloud() {
  @return void
  */
 void InitializeICP::setInitialConditions(uint64_t currentSimNanos) {
-    CameraConfigMsgPayload cameraBuffer = this->cameraConfigInMsg();
+    CameraModelMsgPayload cameraBuffer = this->cameraConfigInMsg();
     SICPMsgPayload sicpBuffer = this->inputSICPData();
 
     //!< Allocate appropriate memory to the arrays that will be populated
@@ -95,7 +95,7 @@ void InitializeICP::setInitialConditions(uint64_t currentSimNanos) {
             EphemerisMsgPayload ephemerisInMsgBuffer = this->ephemerisInMsg();
             Eigen::Vector3d r_BN_N = cArrayToEigenVector(ephemerisInMsgBuffer.r_BdyZero_N);
 
-            Eigen::MRPd sigma_CB = cArrayToEigenMrp(cameraBuffer.sigma_CB);
+            Eigen::MRPd sigma_CB = cArrayToEigenMrp(cameraBuffer.bodyToCameraMrp);
             Eigen::Matrix3d dcm_CB = sigma_CB.toRotationMatrix().transpose();
 
             Eigen::MRPd sigma_BN = cArrayToEigenMrp(ephemerisInMsgBuffer.sigma_BN);

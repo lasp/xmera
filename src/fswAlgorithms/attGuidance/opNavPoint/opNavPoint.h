@@ -8,7 +8,7 @@
 #include <architecture/_GeneralModuleFiles/sys_model.h>
 #include <architecture/messaging/messaging.h>
 #include <architecture/msgPayloadDef/AttGuidMsgPayload.h>
-#include <architecture/msgPayloadDef/CameraConfigMsgPayload.h>
+#include <architecture/msgPayloadDef/CameraModelMsgPayload.h>
 #include <architecture/msgPayloadDef/NavAttMsgPayload.h>
 #include <architecture/msgPayloadDef/OpNavMsgPayload.h>
 
@@ -23,7 +23,7 @@ public:
     Message<AttGuidMsgPayload> attGuidanceOutMsg;           /*!< The name of the output message*/
     ReadFunctor<OpNavMsgPayload> opnavDataInMsg;            /*!< The name of the Input message*/
     ReadFunctor<NavAttMsgPayload> imuInMsg;                 /*!< The name of the incoming IMU message*/
-    ReadFunctor<CameraConfigMsgPayload> cameraConfigInMsg;  //!< The name of the camera config message
+    ReadFunctor<CameraModelMsgPayload> cameraConfigInMsg;  //!< The name of the camera config message
 
     double minUnitMag;          /*!< -- The minimally acceptable norm of opNav body vector*/
     double opNavAngleErr;       /*!< -- rad The current error between cmd and obs opNav angle*/

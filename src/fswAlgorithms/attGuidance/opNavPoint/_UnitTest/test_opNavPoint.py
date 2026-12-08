@@ -100,9 +100,9 @@ def opNavPointTestFunction(show_plots, case):
     if (case ==2 or case==4):
         module.omega_RN_B = omega_RN_B_Search
 
-    cam = messaging.CameraConfigMsgPayload()  # Create a structure for the input message
-    cam.sigma_CB = [0.,0.,0]
-    camInMsg = messaging.CameraConfigMsg().write(cam)
+    cam = messaging.CameraModelMsgPayload()  # Create a structure for the input message
+    cam.bodyToCameraMrp = [0.,0.,0]
+    camInMsg = messaging.CameraModelMsg().write(cam)
 
 
     # Setup logging on the test module output message so that we get all the writes to it

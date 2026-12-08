@@ -27,5 +27,5 @@ provides information on what this message is used for.
       - :ref:`OpNavMsgPayload`
       - optical navigation input message
     * - cameraConfigInMsg
-      - :ref:`CameraConfigMsgPayload`
+      - :ref:`CameraModelMsgPayload`
       - (optional) camera configuration input message

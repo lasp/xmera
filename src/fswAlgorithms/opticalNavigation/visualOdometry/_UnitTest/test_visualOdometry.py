@@ -96,11 +96,11 @@ def odometryTest(show_plots, dx = 5, dy = -3,
     module.keyPointPairInMsg.subscribeTo(keyPointMsg)
 
     # Configure input messages
-    cameraData = messaging.CameraConfigMsgPayload()
-    cameraData.cameraID = 1
-    cameraData.fieldOfView = 0.3
+    cameraData = messaging.CameraModelMsgPayload()
+    cameraData.cameraId = 1
+    cameraData.fieldOfView = [0.3, 0.3 * 1000 / 2000]
     cameraData.resolution = [2000, 1000]
-    cameraMsg = messaging.CameraConfigMsg().write(cameraData)
+    cameraMsg = messaging.CameraModelMsg().write(cameraData)
     module.cameraConfigInMsg.subscribeTo(cameraMsg)
 
     # setup output message recorder objects
@@ -146,7 +146,7 @@ def odometryTest(show_plots, dx = 5, dy = -3,
                             keyPointData.timeTag_secondImage,
                             err_msg=('Time not written correctly'))
     np.testing.assert_equal(cameraID,
-                            cameraData.cameraID,
+                            cameraData.cameraId,
                             err_msg=('Camera ID not written correctly'))
 
 

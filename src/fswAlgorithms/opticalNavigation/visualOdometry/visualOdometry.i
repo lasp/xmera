@@ -15,4 +15,4 @@
 %include "visualOdometry.h"
 
 %include <architecture/msgPayloadDef/PairedKeyPointsMsgPayload.h>
-%include <architecture/msgPayloadDef/CameraConfigMsgPayload.h>
+%include <architecture/msgPayloadDef/CameraModelMsgPayload.h>

@@ -139,13 +139,13 @@ def cameraTriangulationTestFunction(show_plots, p1_f, p2_cam, p3_scRot, p4_noise
     keyPointsInMsgData.keyPointsFound = numberOfPoints
     keyPointsInMsg = messaging.PairedKeyPointsMsg().write(keyPointsInMsgData)
 
-    cameraConfigInMsgData = messaging.CameraConfigMsgPayload()
-    cameraConfigInMsgData.cameraID = ID
-    cameraConfigInMsgData.fieldOfView = fov
+    cameraConfigInMsgData = messaging.CameraModelMsgPayload()
+    cameraConfigInMsgData.cameraId = ID
+    cameraConfigInMsgData.fieldOfView = [fov * res[0] / res[1], fov]
     cameraConfigInMsgData.resolution = res
-    cameraConfigInMsgData.cameraPos_B = r_CB_B
-    cameraConfigInMsgData.sigma_CB = sigma_CB
-    cameraConfigInMsg = messaging.CameraConfigMsg().write(cameraConfigInMsgData)
+    cameraConfigInMsgData.cameraBodyFramePosition = r_CB_B
+    cameraConfigInMsgData.bodyToCameraMrp = sigma_CB
+    cameraConfigInMsg = messaging.CameraModelMsg().write(cameraConfigInMsgData)
 
     # subscribe input messages to module
     module.pointCloudInMsg.subscribeTo(pointCloudInMsg)
@@ -169,7 +169,7 @@ def cameraTriangulationTestFunction(show_plots, p1_f, p2_cam, p3_scRot, p4_noise
     covarianceTrue = computeTriangulationCovariance(pointCloud, keyPoints, K, dcm_CN, Rx)
     if (pointCloudInMsgData.valid and
     keyPointsInMsgData.valid and
-    keyPointsInMsgData.cameraID == cameraConfigInMsgData.cameraID and
+    keyPointsInMsgData.cameraID == cameraConfigInMsgData.cameraId and
     pointCloudInMsgData.timeTag == keyPointsInMsgData.timeTag_secondImage and
     pointCloudInMsgData.numberOfPoints == keyPointsInMsgData.keyPointsFound):
         validTrue = True
