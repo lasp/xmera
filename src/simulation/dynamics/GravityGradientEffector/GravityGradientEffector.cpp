@@ -92,9 +92,10 @@ void GravityGradientEffector::computeForceTorque(double integTime, double timeSt
     Eigen::Matrix3d dcm_BN = sigmaBN.toRotationMatrix().transpose();
 
     /* evaluate inertia tensor about center of mass */
-    Eigen::MatrixXd ISCPntC_B;
+    Eigen::Matrix3d ISCPntC_B;
+    Eigen::Vector3d const c_B = *this->c_B;
     Eigen::Matrix3d cTilde;
-    cTilde = eigenTilde(*this->c_B);
+    cTilde = eigenTilde(c_B);
     ISCPntC_B = *this->ISCPntB_B - (*this->m_SC)(0, 0) * cTilde * cTilde.transpose();
 
     std::vector<std::string>::iterator it;
@@ -103,7 +104,7 @@ void GravityGradientEffector::computeForceTorque(double integTime, double timeSt
         double mu = (*this->muPlanet[c])(0, 0); /* in m^3/s^2 */
 
         /* determine spacecraft CM position relative to planet */
-        Eigen::Vector3d r_CP_N = this->r_BN_N->getState() + dcm_BN.transpose() * (*this->c_B) - *(this->r_PN_N[c]);
+        Eigen::Vector3d r_CP_N = this->r_BN_N->getState() + dcm_BN.transpose() * c_B - *(this->r_PN_N[c]);
 
         /* find orbit radius */
         double rMag = r_CP_N.norm();
