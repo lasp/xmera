@@ -233,7 +233,7 @@ void SpinningBodyOneDOFStateEffector::computeDerivatives(
 
     // Compute Derivatives
     this->thetaState->setDerivative(this->thetaDotState->getState());
-    Eigen::MatrixXd thetaDDot(1, 1);
+    Eigen::Matrix<double, 1, 1> thetaDDot;
     thetaDDot(0, 0) = this->aTheta.dot(rDDotLocal_BN_B) + this->bTheta.dot(omegaDotLocal_BN_B) + this->cTheta;
     this->thetaDotState->setDerivative(thetaDDot);
 }
