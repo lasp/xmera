@@ -163,9 +163,6 @@ def test_camera(show_plots, image, gauss, darkCurrent, saltPepper, cosmic, blurS
     module.blurParam = blurSize
 
     # Setup logging on the test module output message so that we get all the writes to it
-    dataLog = module.cameraConfigOutMsg.recorder()
-    unitTestSim.AddModelToTask(unitTaskName, dataLog)
-    # For the CameraModelMsg
     dataLogCameraModel = module.cameraModelOutMsg.recorder()
     unitTestSim.AddModelToTask(unitTaskName, dataLogCameraModel)
 
@@ -187,9 +184,6 @@ def test_camera(show_plots, image, gauss, darkCurrent, saltPepper, cosmic, blurS
     else:
         corruptedPath = module.saveDir + '0.500000.png'
     output_image = Image.open(corruptedPath)
-
-    isOnValues = dataLog.isOn
-    pos = dataLog.sigma_CB
 
     np.testing.assert_array_equal(dataLogCameraModel.cameraBodyFramePosition[-1, :],
                                   np.array(module.getCameraBodyFramePosition()).reshape(3),
@@ -276,12 +270,6 @@ def test_camera(show_plots, image, gauss, darkCurrent, saltPepper, cosmic, blurS
 
     assert (err >= 1E-2) == corrupted, "Image error does not match corruption state for image: " + image
 
-    #   print out success message if no error were found
-    for i in range(3):
-        assert np.abs(pos[-1, i] - module.cameraPos_B[i]) <= 1E-10, "Test failed position " + image
-
-    assert np.abs(isOnValues[-1] - module.cameraIsOn) <= 1E-10, "Test failed isOn " + image
-
     # Clean up
     imagePath = path + '/' + image
     savedImage1 = '/'.join(imagePath.split('/')[:-1]) + '/' + str(gauss) + str(darkCurrent) \
@@ -293,6 +281,32 @@ def test_camera(show_plots, image, gauss, darkCurrent, saltPepper, cosmic, blurS
         os.remove(savedImage2)
     except FileNotFoundError:
         pass
+
+@pytest.mark.skipif(importErr, reason=reasonErr)
+def test_camera_setter_validation():
+    """Setters keep the previous value when given one the camera model message cannot hold."""
+    module = camera.Camera()
+    module.setGaussianPointSpreadFunction(3)
+    module.setGaussianPointSpreadFunction(4)
+    assert module.getGaussianPointSpreadFunction() == 3
+
+    coefficients = [0.1, 0.2]
+    tooMany = [0.1] * 11
+    for setter, getter in [(module.setDistortion, module.getDistortion),
+                           (module.setHorizontalVignetting, module.getHorizontalVignetting),
+                           (module.setVerticalVignetting, module.getVerticalVignetting)]:
+        setter(coefficients)
+        setter(tooMany)
+        np.testing.assert_array_equal(np.array(getter()).reshape(-1), coefficients)
+
+    module.setImageFormat("png")
+    module.setImageFormat("a" * 12)
+    assert module.getImageFormat() == "png"
+
+    module.setParentName("sc")
+    module.setParentName("a" * 256)
+    assert module.getParentName() == "sc"
+
 
 #
 # This statement below ensures that the unitTestScript can be run as a

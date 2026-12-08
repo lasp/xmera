@@ -138,15 +138,15 @@ def cameraColorTest(image, HSV, BGR):
     inputMessageData.cameraID = 1
     inCamMsg = messaging.CameraImageMsg().write(inputMessageData)
     module.imageInMsg.subscribeTo(inCamMsg)
-    module.cameraIsOn = 1
-    module.sigma_CB = [0, 0, 1]
+    module.setCameraOn()
+    module.setBodyToCameraMrp([0, 0, 1])
 
     # Noise parameters
     module.bgrPercent = np.array(BGR)
     module.hsv = np.array(HSV)
 
     # Setup logging on the test module output message so that we get all the writes to it
-    dataLog = module.cameraConfigOutMsg.recorder()
+    dataLog = module.cameraModelOutMsg.recorder()
     unitTestSim.AddModelToTask(unitTaskName, dataLog)
 
     unitTestSim.InitializeSimulation()

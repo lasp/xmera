@@ -31,12 +31,9 @@ provides information on what this message is used for.
     * - imageInMsg
       - :ref:`CameraImageMsgPayload`
       - camera input message
-    * - cameraConfigOutMsg
-      - :ref:`CameraConfigMsgPayload`
-      - camera parameters output message
-    * - cameraConfigOutMsg
+    * - cameraModelOutMsg
       - :ref:`CameraModelMsgPayload`
-      - updated camera parameters output message
+      - camera parameters output message
     * - imageOutMsg
       - :ref:`CameraImageMsgPayload`
       - camera output message
@@ -117,7 +114,7 @@ that should be supplied must be provided a non-zero filter parameter value.
       - ``blurParam``
       - [double] Determines the size of the box blur. Blur size parameter must be odd
     * - Dark Current
-      - ``darkCurrent``
+      - ``darkCurrentIntensity``
       - [double] Adds noise with mean of 15 * scaling factor and standard deviation of 0
     * - HSV Adjust
       - ``hsv``
@@ -147,13 +144,15 @@ The test and these few lines show an example setup for the module.
     should be saved
     #moduleConfig.saveDir = '/'.join(imagePath.split('/')[:-1]) + '/'
 
-    #Camera config values
-    moduleConfig.cameraIsOn = 1
-    moduleConfig.sigma_CB = [0,0,1]
+    #Camera parameters
+    moduleConfig.setCameraOn()
+    moduleConfig.setBodyToCameraMrp([0, 0, 1])
+    moduleConfig.setFieldOfView([0.3, 0.3])
+    moduleConfig.setResolution([1024, 1024])
 
     #Noise Values
     moduleConfig.gaussian = 2
-    moduleConfig.darkCurrent = 1
+    moduleConfig.darkCurrentIntensity = 1
     moduleConfig.saltPepper = 2
     moduleConfig.cosmicRays = 1
     moduleConfig.blurParam = 3
