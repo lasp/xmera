@@ -143,7 +143,7 @@ void LinearSpringMassDamper::computeDerivatives(
     this->rhoState->setDerivative(this->rhoDotState->getState());
 
     // - Compute rhoDDot
-    Eigen::MatrixXd conv(1, 1);
+    Eigen::Matrix<double, 1, 1> conv;
     Eigen::Vector3d omegaDot_BN_B_local = omegaDot_BN_B;
     Eigen::Vector3d rDDot_BN_N_local = rDDotNonGrav_BN_N;
     Eigen::Vector3d rDDot_BN_B_local = dcm_BN * rDDot_BN_N_local;
