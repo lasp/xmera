@@ -7,16 +7,11 @@
 
 #include <architecture/_GeneralModuleFiles/sys_model.h>
 #include <architecture/messaging/messaging.h>
-#include <architecture/msgPayloadDef/CameraImageMsgPayload.h>
 #include <architecture/msgPayloadDef/CameraModelMsgPayload.h>
 
 #include <stdint.h>
 
 #include <Eigen/Core>
-#include <opencv2/core/mat.hpp>
-#include <opencv2/highgui.hpp>
-#include <opencv2/imgcodecs.hpp>
-#include <opencv2/opencv.hpp>
 #include <string>
 
 /*! @brief visual camera class */
@@ -27,13 +22,6 @@ public:
 
     void updateState(uint64_t currentSimNanos) override;
     void reset(uint64_t currentSimNanos) override;
-    void hsvAdjust(cv::Mat const &, cv::Mat &mDst);
-    void bgrAdjustPercent(cv::Mat const &, cv::Mat &mDst);
-    void addGaussianNoise(cv::Mat const &, cv::Mat &mDst, double, double);
-    void addSaltPepper(cv::Mat const &, cv::Mat &mDst, float, float);
-    void addCosmicRay(cv::Mat const &, cv::Mat &mDst, float, double, int);
-    void addCosmicRayBurst(cv::Mat const &, cv::Mat &mDst, double);
-    void applyFilters(cv::Mat &mSource, cv::Mat &mDst);
 
     void setParentName(std::string const &name);
 
@@ -315,22 +303,7 @@ public:
         return this->deadPixelRate;
     }
 
-    ReadFunctor<CameraImageMsgPayload> imageInMsg;     //!< camera image input message
-    Message<CameraImageMsgPayload> imageOutMsg;        //!< camera image output message
     Message<CameraModelMsgPayload> cameraModelOutMsg;  //!< camera model output message
-
-    std::string filename{};  //!< Filename for module to read an image directly
-    std::string saveDir{};   //!< The name of the directory to save images
-    int32_t saveImages{};    //!< [-] 1 to save images to file for debugging
-
-    double gaussian{};                                    //!< Gaussian noise level
-    double darkCurrentIntensity{};                        //!< Dark current intensity
-    double saltPepper{};                                  //!< Stuck and Dark pixels probability
-    double cosmicRays{};                                  //!< Random cosmic rays (number)
-    double blurParam{};                                   //!< Blur over image in pixels
-    Eigen::Vector3d hsv{Eigen::Vector3d::Zero()};         //!< HSV color correction, H (-pi/pi) hue shift, S and V are
-                                                          //!< percent multipliers
-    Eigen::Vector3d bgrPercent{Eigen::Vector3d::Zero()};  //!< BGR color correction values as percent
 
 private:
     CameraModelMsgPayload buildModelPayload() const;
@@ -371,9 +344,6 @@ private:
     uint32_t pixelDefectPattern{};           //!< Seed of the pixel defect pattern
     double stuckPixelRate{};                 //!< Probability of a stuck pixel
     double deadPixelRate{};                  //!< Probability of a dead pixel
-
-    uint64_t localcurrentSimNanos{};
-    void* pointImageOut{nullptr};  //!< image memory referenced by imageOutMsg
 };
 
 #endif

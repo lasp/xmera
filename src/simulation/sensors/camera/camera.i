@@ -16,4 +16,3 @@
 %include "camera.h"
 
 %include <architecture/msgPayloadDef/CameraModelMsgPayload.h>
-%include <architecture/msgPayloadDef/CameraImageMsgPayload.h>

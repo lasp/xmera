@@ -3,120 +3,29 @@
 # Copyright (c) 2024, Laboratory for Atmospheric and Space Physics, University of Colorado at Boulder
 #
 
-import inspect
-import os
-
 import numpy as np
-import pytest
 
-filename = inspect.getframeinfo(inspect.currentframe()).filename
-path = os.path.dirname(os.path.abspath(filename))
-bskName = 'xmera'
-splitPath = path.split(bskName)
-
-# Import all of the modules that we are going to be called in this simulation
-importErr = False
-reasonErr = ""
-try:
-    from PIL import Image, ImageDraw
-except ImportError:
-    importErr = True
-    reasonErr = "python Pillow package not installed---can't test Cameras module"
-
-# Import all of the modules that we are going to be called in this simulation
+from xmera.architecture import messaging
+from xmera.simulation import camera
 from xmera.utilities import SimulationBaseClass
 from xmera.utilities import macros
-from xmera.architecture import messaging
-try:
-    from xmera.simulation import camera
-except ImportError:
-    importErr = True
-    reasonErr += "\nCamera not built---check OpenCV option"
 
 
-# Uncomment this line is this test is to be skipped in the global unit test run, adjust message as needed.
-# @pytest.mark.skipif(conditionstring)
-# Uncomment this line if this test has an expected failure, adjust message as needed.
-# @pytest.mark.xfail(conditionstring)
-# Provide a unique test method name, starting with 'test_'.
-
-@pytest.mark.skipif(importErr, reason=reasonErr)
-@pytest.mark.parametrize("image, gauss, darkCurrent, saltPepper, cosmic, blurSize", [
-    ("mars.jpg", 0, 0, 0, 0, 0),
-    ("mars.jpg", 2, 2, 2, 1, 3)
-])
-def test_camera(show_plots, image, gauss, darkCurrent, saltPepper, cosmic, blurSize):
+def test_camera():
     """
     **Validation Test Description**
 
-    This module tests the proper functioning of the camera module. This is done by first ensuring that the reading
-    and writing of the camera parameters are properly executed. The test then corrupts a test image accordingly.
-
-    **Description of Variables Being Tested**
-
-    The camera parameters tested are the camera position MRP and the isOn value for the camera. These ensure that
-    the position is properly written and read. The image is also corrupted with the parameterized test information.
-    This is directly tested by differencing the initial and processed image to see a change.
-    and also ensures that the variables are properly read and that all the openCV functions
-    are executing properly.
-
-    - ``camera_MRP``
-    - ``isON``
-    - ``imageNorm Values``
-
-    The comparative value for the test on the image is 1E-2 which depends on the corruptions but is allowed to me small
-    as the relative difference of the images is taken (whereas pixel values can get large).
-
-    The two parameterized test are set with and without corruptions.
-
-    **General Documentation Comments**
-
-    The script could benefit from more profound image processing testing. Currently the bulk of the image processing
-    is only tested by the result image.
+    Every camera parameter set through its setter is published unchanged on ``cameraModelOutMsg``.
     """
-    if importErr:
-        print(reasonErr)
-        exit()
-
-    # Truth values from python
-    imagePath = path + '/' + image
-    input_image = Image.open(imagePath)
-    input_image.load()
-    #################################################
-    corrupted = (gauss > 0) or (darkCurrent > 0) or (saltPepper > 0) or (cosmic > 0) or (blurSize > 0)
-
-    unitTaskName = "unitTask"  # arbitrary name (don't change)
-    unitProcessName = "TestProcess"  # arbitrary name (don't change)
-
-    # Create a sim module as an empty container
+    unitTaskName = "unitTask"
+    unitProcessName = "TestProcess"
     unitTestSim = SimulationBaseClass.SimBaseClass()
-
-    bitmapArray = []
-
-    # # Create test thread
-    testProcessRate = macros.sec2nano(0.5)  # update process rate update time
     testProc = unitTestSim.CreateNewProcess(unitProcessName)
-    testProc.addTask(unitTestSim.CreateNewTask(unitTaskName, testProcessRate))
+    testProc.addTask(unitTestSim.CreateNewTask(unitTaskName, macros.sec2nano(0.5)))
 
-    # Construct algorithm and associated C++ container
     module = camera.Camera()
     module.modelTag = "cameras"
-
-    # Add test module to runtime call list
     unitTestSim.AddModelToTask(unitTaskName, module)
-    module.filename = imagePath
-    module.saveImages = True
-    # make each image saved have a unique name for this test case
-    module.saveDir = '/'.join(imagePath.split('/')[:-1]) + '/' + str(gauss) + str(darkCurrent) \
-                           + str(saltPepper) + str(cosmic) + str(blurSize)
-
-    # Create input message and size it because the regular creator of that message
-    # is not part of the test.
-    inputMessageData = messaging.CameraImageMsgPayload()
-    inputMessageData.timeTag = int(1E9)
-    inputMessageData.cameraID = 1
-    inCamMsg = messaging.CameraImageMsg().write(inputMessageData)
-    module.imageInMsg.subscribeTo(inCamMsg)
 
     module.setCameraOn()
     module.setBodyToCameraMrp([0, 0, 1])
@@ -130,7 +39,7 @@ def test_camera(show_plots, image, gauss, darkCurrent, saltPepper, cosmic, blurS
     module.setGaussianPointSpreadFunction(3)
     module.setReadNoise(2.3)
     module.setShotNoise(True)
-    module.setDarkCurrent(darkCurrent)
+    module.setDarkCurrent(0.4)
     module.setSystemGain(3.3)
     module.setExposureTime(1.1)
     module.setGammaCorrection(1.1)
@@ -155,15 +64,10 @@ def test_camera(show_plots, image, gauss, darkCurrent, saltPepper, cosmic, blurS
     module.setStuckPixelRate(0.01)
     module.setDeadPixelRate(0.03)
 
-    # Noise parameters
-    module.gaussian = gauss
-    module.darkCurrentIntensity = darkCurrent
-    module.saltPepper = saltPepper
-    module.cosmicRays = cosmic
-    module.blurParam = blurSize
-
     # Setup logging on the test module output message so that we get all the writes to it
     dataLogCameraModel = module.cameraModelOutMsg.recorder()
+    fswCameraReader = messaging.CameraModelMsgReader()
+    fswCameraReader.subscribeTo(module.cameraModelOutMsg)
     unitTestSim.AddModelToTask(unitTaskName, dataLogCameraModel)
 
     # Need to call the self-init and cross-init methods
@@ -178,12 +82,10 @@ def test_camera(show_plots, image, gauss, darkCurrent, saltPepper, cosmic, blurS
     # Begin the simulation time run set above
     unitTestSim.ExecuteSimulation()
 
-    # Truth values from python
-    if corrupted:
-        corruptedPath = module.saveDir + '0.000000.png'
-    else:
-        corruptedPath = module.saveDir + '0.500000.png'
-    output_image = Image.open(corruptedPath)
+    fswCamera = fswCameraReader()
+    np.testing.assert_equal(fswCamera.cameraId, module.getCameraId(), "Test failed reader camera ID")
+    np.testing.assert_array_equal(fswCamera.fieldOfView, np.array(module.getFieldOfView()).reshape(2),
+                                  "Test failed reader field of view")
 
     np.testing.assert_array_equal(dataLogCameraModel.cameraBodyFramePosition[-1, :],
                                   np.array(module.getCameraBodyFramePosition()).reshape(3),
@@ -264,25 +166,7 @@ def test_camera(show_plots, image, gauss, darkCurrent, saltPepper, cosmic, blurS
     np.testing.assert_equal(dataLogCameraModel.deadPixelRate, module.getDeadPixelRate(),
                             "Test failed dead pixel rate")
 
-    #  Error check for corruption
-    err = np.linalg.norm(np.linalg.norm(input_image, axis=2) - np.linalg.norm(output_image, axis=2)) / np.linalg.norm(
-        np.linalg.norm(input_image, axis=2))
 
-    assert (err >= 1E-2) == corrupted, "Image error does not match corruption state for image: " + image
-
-    # Clean up
-    imagePath = path + '/' + image
-    savedImage1 = '/'.join(imagePath.split('/')[:-1]) + '/' + str(gauss) + str(darkCurrent) \
-                  + str(saltPepper) + str(cosmic) + str(blurSize) + '0.000000.png'
-    savedImage2 = '/'.join(imagePath.split('/')[:-1]) + '/' + str(gauss) + str(darkCurrent) \
-                  + str(saltPepper) + str(cosmic) + str(blurSize) + '0.500000.png'
-    try:
-        os.remove(savedImage1)
-        os.remove(savedImage2)
-    except FileNotFoundError:
-        pass
-
-@pytest.mark.skipif(importErr, reason=reasonErr)
 def test_camera_setter_validation():
     """Setters keep the previous value when given one the camera model message cannot hold."""
     module = camera.Camera()
@@ -308,9 +192,6 @@ def test_camera_setter_validation():
     assert module.getParentName() == "sc"
 
 
-#
-# This statement below ensures that the unitTestScript can be run as a
-# stand-along python script
-#
 if __name__ == "__main__":
-    test_camera(False, "mars.jpg", 2, 0, 2, 1, 3)
+    test_camera()
+    test_camera_setter_validation()
