@@ -150,7 +150,7 @@ void FuelTank::computeDerivatives(
     Eigen::Vector3d omegaDot_BN_B,
     Eigen::Vector3d sigma_BN
 ) {
-    Eigen::MatrixXd conv(1, 1);
+    Eigen::Matrix<double, 1, 1> conv;
     conv(0, 0) = -this->tankFuelConsumption;
     this->massState->setDerivative(conv);
 }
