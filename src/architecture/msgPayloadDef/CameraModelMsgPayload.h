@@ -4,6 +4,9 @@
 #ifndef CAMERA_MODEL_MSG_H
 #define CAMERA_MODEL_MSG_H
 
+#include <stdbool.h>
+#include <stdint.h>
+
 #define MAX_STRING_LENGTH 256
 #define MAX_POLY_COEFF 10
 #define MAX_FORMAT_LENGTH 12

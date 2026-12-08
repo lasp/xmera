@@ -9,10 +9,81 @@
 
 #include <string.h>
 
-void Camera::reset(uint64_t currentSimNanos) {}
+#include <filesystem>
+#include <fstream>
 
+void Camera::reset(uint64_t currentSimNanos) {
+    if (this->imageGenerator) { this->imageGenerator->reset(currentSimNanos); }
+}
+
+/*! Publish the camera model and, when an image is due, the image from the image generator.
+ @param currentSimNanos [ns] current simulation time
+ */
 void Camera::updateState(uint64_t currentSimNanos) {
-    this->cameraModelOutMsg.write(this->buildModelPayload(), this->moduleID, currentSimNanos);
+    CameraModelMsgPayload const model = this->buildModelPayload();
+    this->cameraModelOutMsg.write(model, this->moduleID, currentSimNanos);
+
+    if (!this->imageGenerator) { return; }
+    bool const imageDue = this->cameraOn && this->imageCadence > 0 && currentSimNanos % this->imageCadence == 0;
+    this->imageGenerator->update(model, currentSimNanos, imageDue);
+    if (!imageDue) { return; }
+    if (auto image = this->imageGenerator->requestImage(model, currentSimNanos)) {
+        this->writeImage(std::move(*image), currentSimNanos);
+    }
+}
+
+void Camera::writeImage(RenderedImage &&image, uint64_t currentSimNanos) {
+    this->imageBuffer = std::move(image.buffer);
+
+    CameraImageMsgPayload imagePayload = {};
+    imagePayload.timeTag = currentSimNanos;
+    imagePayload.valid = this->imageBuffer.empty() ? 0 : 1;
+    imagePayload.cameraID = this->cameraId;
+    imagePayload.imagePointer = this->imageBuffer.data();
+    imagePayload.imageBufferLength = static_cast<int32_t>(this->imageBuffer.size());
+    imagePayload.imageType = image.imageType;
+    this->imageOutMsg.write(imagePayload, this->moduleID, currentSimNanos);
+
+    OpNavCOBMsgPayload centerOfBrightnessPayload = {};
+    centerOfBrightnessPayload.timeTag = currentSimNanos;
+    centerOfBrightnessPayload.cameraID = this->cameraId;
+    if (image.centerOfBrightness) {
+        centerOfBrightnessPayload.valid = true;
+        eigenVectorToCArray(*image.centerOfBrightness, centerOfBrightnessPayload.centerOfBrightness);
+    }
+    this->centerOfBrightnessOutMsg.write(centerOfBrightnessPayload, this->moduleID, currentSimNanos);
+
+    this->imageDiagnosticsOutMsg.write(image.diagnostics, this->moduleID, currentSimNanos);
+
+    if (!this->imageSaveDirectory.empty() && !this->imageBuffer.empty()) { this->saveImage(currentSimNanos); }
+}
+
+/*! Write the current image bytes to <imageSaveDirectory>/<time in seconds>.<png|raw>.
+ @param currentSimNanos [ns] current simulation time
+ */
+void Camera::saveImage(uint64_t currentSimNanos) const {
+    std::string const extension = this->imageFormat == "RAW" ? ".raw" : ".png";
+    std::filesystem::path const path =
+        std::filesystem::path(this->imageSaveDirectory) / (std::to_string(currentSimNanos * 1E-9) + extension);
+    std::ofstream file(path, std::ios::binary);
+    file.write(reinterpret_cast<char const*>(this->imageBuffer.data()), this->imageBuffer.size());
+    if (!file) { xmera::logging::get(this->modelTag)->warn("Unable to save the camera image to {}", path.string()); }
+}
+
+void Camera::setImageSaveDirectory(std::string const &directory) {
+    this->imageSaveDirectory = directory;
+}
+
+std::string Camera::getImageSaveDirectory() const {
+    return this->imageSaveDirectory;
+}
+
+void Camera::setImageGenerator(std::shared_ptr<ImageGenerator> generator) {
+    this->imageGenerator = std::move(generator);
+}
+
+std::shared_ptr<ImageGenerator> Camera::getImageGenerator() const {
+    return this->imageGenerator;
 }
 
 CameraModelMsgPayload Camera::buildModelPayload() const {

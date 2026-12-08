@@ -1,4 +1,4 @@
-set(module "simulation.cielim.cielimInterface")
+set(module "simulation.sensors.cielimImageGenerator")
 xmera_is_module_enabled("${module}" _is_enabled)
 if(NOT _is_enabled)
   return()
@@ -47,7 +47,7 @@ xmera_add_swig_module("${module}")
 target_sources("${module}" PRIVATE
   "${CMAKE_CURRENT_BINARY_DIR}/cielimMessage.pb.cc"
   "${CMAKE_CURRENT_BINARY_DIR}/imageDiagnostics.pb.cc"
-  cielimInterface.cpp
+  cielimImageGenerator.cpp
   zmqConnector.cpp
 )
 
@@ -56,6 +56,7 @@ target_include_directories("${module}" PRIVATE
 )
 
 target_link_libraries("${module}" PRIVATE
+  Eigen3::Eigen
   cppzmq
   protobuf::libprotobuf
 )

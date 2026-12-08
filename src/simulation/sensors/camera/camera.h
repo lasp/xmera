@@ -5,14 +5,20 @@
 #ifndef _CAMERA_H_
 #define _CAMERA_H_
 
+#include "imageGenerator.h"
 #include <architecture/_GeneralModuleFiles/sys_model.h>
 #include <architecture/messaging/messaging.h>
+#include <architecture/msgPayloadDef/CameraImageMsgPayload.h>
 #include <architecture/msgPayloadDef/CameraModelMsgPayload.h>
+#include <architecture/msgPayloadDef/ImageDiagnosticsPayload.h>
+#include <architecture/msgPayloadDef/OpNavCOBMsgPayload.h>
 
 #include <stdint.h>
 
 #include <Eigen/Core>
+#include <memory>
 #include <string>
+#include <vector>
 
 /*! @brief visual camera class */
 class Camera : public SysModel {
@@ -22,6 +28,11 @@ public:
 
     void updateState(uint64_t currentSimNanos) override;
     void reset(uint64_t currentSimNanos) override;
+
+    void setImageGenerator(std::shared_ptr<ImageGenerator> generator);
+    std::shared_ptr<ImageGenerator> getImageGenerator() const;
+    void setImageSaveDirectory(std::string const &directory);
+    std::string getImageSaveDirectory() const;
 
     void setParentName(std::string const &name);
 
@@ -303,10 +314,19 @@ public:
         return this->deadPixelRate;
     }
 
-    Message<CameraModelMsgPayload> cameraModelOutMsg;  //!< camera model output message
+    Message<CameraModelMsgPayload> cameraModelOutMsg;         //!< camera model output message
+    Message<CameraImageMsgPayload> imageOutMsg;               //!< image rendered by the image generator
+    Message<OpNavCOBMsgPayload> centerOfBrightnessOutMsg;     //!< true center of brightness of the rendered image
+    Message<ImageDiagnosticsPayload> imageDiagnosticsOutMsg;  //!< diagnostics of the rendered image
 
 private:
     CameraModelMsgPayload buildModelPayload() const;
+    void writeImage(RenderedImage &&image, uint64_t currentSimNanos);
+    void saveImage(uint64_t currentSimNanos) const;
+
+    std::shared_ptr<ImageGenerator> imageGenerator{};  //!< Renders the images, if set
+    std::vector<uint8_t> imageBuffer{};                //!< Image bytes referenced by imageOutMsg
+    std::string imageSaveDirectory{};                  //!< Directory images are saved to; empty disables saving
 
     std::string parentName{};                                          //!< Name of the body the camera is attached to
     bool cameraOn{};                                                   //!< Is the camera currently taking images
