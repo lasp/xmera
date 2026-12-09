@@ -183,7 +183,7 @@ void linearTranslationOneDOFStateEffector::computeDerivatives(
     sigmaLocal_BN = sigma_BN;
     this->dcm_BN = sigmaLocal_BN.toRotationMatrix().transpose();
 
-    Eigen::MatrixXd rhoDDot(1, 1);
+    Eigen::Matrix<double, 1, 1> rhoDDot;
     Eigen::Vector3d rDDot_BN_B = dcm_BN * rDDotNonGrav_BN_N;
     rhoDDot(0, 0) = this->aRho.dot(rDDot_BN_B) + this->bRho.dot(omegaDot_BN_B) + this->cRho;
     this->rhoDotState->setDerivative(rhoDDot);

@@ -23,11 +23,23 @@ struct StateData {
         state = newState;
     }
 
+    //! Set the state from any Eigen expression, with no temporary matrix
+    template<typename Derived>
+    void setState(Eigen::MatrixBase<Derived> const &newState) {
+        state = newState;
+    }
+
     void propagateState(double const dt) {
         state += stateDeriv * dt;
     }
 
     void setDerivative(Eigen::MatrixXd const &newDeriv) {
+        stateDeriv = newDeriv;
+    }
+
+    //! Set the state derivative from any Eigen expression, with no temporary matrix
+    template<typename Derived>
+    void setDerivative(Eigen::MatrixBase<Derived> const &newDeriv) {
         stateDeriv = newDeriv;
     }
 

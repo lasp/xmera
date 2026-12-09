@@ -218,7 +218,7 @@ void HingedRigidBodyStateEffector::computeDerivatives(
     // - First is trivial
     this->thetaState->setDerivative(thetaDotState->getState());
     // - Second, a little more involved
-    Eigen::MatrixXd thetaDDot(1, 1);
+    Eigen::Matrix<double, 1, 1> thetaDDot;
     thetaDDot(0, 0) = this->aTheta.dot(rDDotLoc_PN_P) + this->bTheta.dot(omegaDot_BN_B) + this->cTheta;
     this->thetaDotState->setDerivative(thetaDDot);
 

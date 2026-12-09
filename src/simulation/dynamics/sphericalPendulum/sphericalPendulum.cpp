@@ -321,8 +321,8 @@ void SphericalPendulum::computeDerivatives(
     this->thetaState->setDerivative(this->thetaDotState->getState());
 
     // - Compute lDDot
-    Eigen::MatrixXd phi_conv(1, 1);
-    Eigen::MatrixXd theta_conv(1, 1);
+    Eigen::Matrix<double, 1, 1> phi_conv;
+    Eigen::Matrix<double, 1, 1> theta_conv;
     Eigen::Vector3d omegaDot_BN_B_local = omegaDot_BN_B;
     Eigen::Vector3d rDDot_BN_N_local = rDDotNonGrav_BN_N;
     Eigen::Vector3d rDDot_BN_B_local = dcm_BN * rDDot_BN_N_local;
@@ -332,7 +332,7 @@ void SphericalPendulum::computeDerivatives(
     this->thetaDotState->setDerivative(theta_conv);
 
     // - Set the massDot already computed from fuelTank to the stateDerivative of mass
-    Eigen::MatrixXd conv(1, 1);
+    Eigen::Matrix<double, 1, 1> conv;
     conv(0, 0) = this->fuelMassDot;
     this->massState->setDerivative(conv);
 
