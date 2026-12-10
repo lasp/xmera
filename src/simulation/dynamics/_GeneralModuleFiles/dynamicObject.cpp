@@ -11,8 +11,7 @@ void DynamicObject::setIntegrator(StateVecIntegrator* newIntegrator) {
         return;
     }
 
-    delete this->integrator;
-    this->integrator = newIntegrator;
+    this->integrator.reset(newIntegrator);
 }
 
 void DynamicObject::integrateState(double integrateToThisTime) {

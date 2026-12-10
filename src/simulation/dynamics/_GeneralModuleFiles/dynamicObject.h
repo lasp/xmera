@@ -13,13 +13,13 @@
 #include <simulation/dynamics/_GeneralModuleFiles/stateVecIntegrator.h>
 #include <stdint.h>
 
+#include <memory>
 #include <vector>
 
 /** A DynamicObject is a Basilisk model with states that must be integrated */
 class DynamicObject : public SysModel {
 public:
-    DynParamManager dynManager;     /**< Dynamics parameter manager for all effectors */
-    StateVecIntegrator* integrator; /**< Integrator used to propagate state forward */
+    DynParamManager dynManager; /**< Dynamics parameter manager for all effectors */
 
 public:
     DynamicObject() = default;
@@ -54,12 +54,15 @@ public:
      */
     void integrateState(double t);
 
-    /** Sets a new integrator in use */
+    /** Replaces the integrator in use. The dynamic object deletes the previous integrator. */
     void setIntegrator(StateVecIntegrator* newIntegrator);
 
 public:
     double timeStep;   /**< [s] integration time step */
     double timeBefore; /**< [s] prior time value */
+
+private:
+    std::unique_ptr<StateVecIntegrator> integrator; /**< Integrator used to propagate state forward */
 };
 
 #endif /* DYNAMICOBJECT_H */
