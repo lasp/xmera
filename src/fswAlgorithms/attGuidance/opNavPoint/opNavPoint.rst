@@ -30,5 +30,5 @@ provides information on what this message is used for.
       - :ref:`NavAttMsgPayload`
       - name of the incoming IMU message
     * - cameraConfigInMsg
-      - :ref:`CameraConfigMsgPayload`
+      - :ref:`CameraModelMsgPayload`
       - name of the camera config message

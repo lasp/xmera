@@ -42,7 +42,7 @@ void FaultDetection::updateState(uint64_t callTime) {
     OpNavMsgPayload opNavIn1;
     OpNavMsgPayload opNavIn2;
     OpNavMsgPayload opNavMsgOut = {};
-    CameraConfigMsgPayload cameraSpecs;
+    CameraModelMsgPayload cameraSpecs;
     NavAttMsgPayload attInfo;
     double dcm_NC[3][3], dcm_CB[3][3], dcm_BN[3][3];
 
@@ -53,7 +53,7 @@ void FaultDetection::updateState(uint64_t callTime) {
     cameraSpecs = this->cameraConfigInMsg();
     attInfo = this->attInMsg();
     /*! - compute dcms */
-    MRP2C(cameraSpecs.sigma_CB, dcm_CB);
+    MRP2C(cameraSpecs.bodyToCameraMrp, dcm_CB);
     MRP2C(attInfo.sigma_BN, dcm_BN);
     m33MultM33(dcm_CB, dcm_BN, dcm_NC);
     m33Transpose(dcm_NC, dcm_NC);

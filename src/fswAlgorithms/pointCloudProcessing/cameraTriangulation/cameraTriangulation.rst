@@ -27,7 +27,7 @@ provides information on what this message is used for.
       - :ref:`PairedKeyPointsMsgPayload`
       - key points (features) input message
     * - cameraConfigInMsg
-      - :ref:`CameraConfigMsgPayload`
+      - :ref:`CameraModelMsgPayload`
       - camera configuration input message
     * - cameraLocationOutMsg
       - :ref:`CameraLocalizationMsgPayload`

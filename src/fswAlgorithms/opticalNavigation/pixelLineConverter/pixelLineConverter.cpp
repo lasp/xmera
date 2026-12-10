@@ -35,7 +35,7 @@ void PixelLineConverter::reset(uint64_t callTime) {
 void PixelLineConverter::updateState(uint64_t callTime) {
     double dcm_NC[3][3], dcm_CB[3][3], dcm_BN[3][3];
     double reCentered[2];
-    CameraConfigMsgPayload cameraSpecs;
+    CameraModelMsgPayload cameraSpecs;
     OpNavCirclesMsgPayload circlesIn;
     OpNavMsgPayload opNavMsgOut = {};
     NavAttMsgPayload attInfo;
@@ -53,7 +53,7 @@ void PixelLineConverter::updateState(uint64_t callTime) {
     reCentered[0] = circlesIn.circlesCenters[0] - cameraSpecs.resolution[0] / 2 + 0.5;
     reCentered[1] = circlesIn.circlesCenters[1] - cameraSpecs.resolution[1] / 2 + 0.5;
     this->planetTarget = (int32_t) circlesIn.planetIds[0];
-    MRP2C(cameraSpecs.sigma_CB, dcm_CB);
+    MRP2C(cameraSpecs.bodyToCameraMrp, dcm_CB);
     MRP2C(attInfo.sigma_BN, dcm_BN);
     m33MultM33(dcm_CB, dcm_BN, dcm_NC);
     m33Transpose(dcm_NC, dcm_NC);
@@ -62,8 +62,8 @@ void PixelLineConverter::updateState(uint64_t callTime) {
     double X, Y;
     double pX, pY;
     /* compute sensorSize/focalLength = 2*tan(FOV/2) */
-    pX = 2. * tan(cameraSpecs.fieldOfView * cameraSpecs.resolution[0] / cameraSpecs.resolution[1] / 2.0);
-    pY = 2. * tan(cameraSpecs.fieldOfView / 2.0);
+    pX = 2. * tan(cameraSpecs.fieldOfView[1] * cameraSpecs.resolution[0] / cameraSpecs.resolution[1] / 2.0);
+    pY = 2. * tan(cameraSpecs.fieldOfView[1] / 2.0);
     X = pX / cameraSpecs.resolution[0];
     Y = pY / cameraSpecs.resolution[1];
 

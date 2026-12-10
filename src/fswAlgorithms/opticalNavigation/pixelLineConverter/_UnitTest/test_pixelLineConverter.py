@@ -21,8 +21,8 @@ path = os.path.dirname(os.path.abspath(filename))
 def mapState(state, planet, camera):
     D = planet["diameter"]
 
-    pX = 2. * np.tan(camera.fieldOfView * camera.resolution[0] / camera.resolution[1] / 2.0)
-    pY = 2. * np.tan(camera.fieldOfView/2.0)
+    pX = 2. * np.tan(camera.fieldOfView[1] * camera.resolution[0] / camera.resolution[1] / 2.0)
+    pY = 2. * np.tan(camera.fieldOfView[1]/2.0)
     d_x = pX/camera.resolution[0]
     d_y = pY/camera.resolution[1]
 
@@ -36,8 +36,8 @@ def mapState(state, planet, camera):
 def mapCovar(CovarXYR, rho, planet, camera):
     D = planet["diameter"]
 
-    pX = 2. * np.tan(camera.fieldOfView * camera.resolution[0] / camera.resolution[1] / 2.0)
-    pY = 2. * np.tan(camera.fieldOfView/2.0)
+    pX = 2. * np.tan(camera.fieldOfView[1] * camera.resolution[0] / camera.resolution[1] / 2.0)
+    pY = 2. * np.tan(camera.fieldOfView[1]/2.0)
     d_x = pX / camera.resolution[0]
     d_y = pY / camera.resolution[1]
 
@@ -83,15 +83,15 @@ def pixelLineConverterTestFunction():
     unitTestSim.AddModelToTask(unitTaskName, pixelLine)
 
     # Create the input messages.
-    inputCamera = messaging.CameraConfigMsgPayload()
+    inputCamera = messaging.CameraModelMsgPayload()
     inputCircles = messaging.OpNavCirclesMsgPayload()
     inputAtt = messaging.NavAttMsgPayload()
 
     # Set camera
-    inputCamera.fieldOfView = 2.0 * np.arctan(10*1e-3 / 2.0 / (1.*1e-3) )  # 2*arctan(s/2 / f)
+    inputCamera.fieldOfView = [2.0 * np.arctan(10*1e-3 / 2.0 / (1.*1e-3) )] * 2  # 2*arctan(s/2 / f)
     inputCamera.resolution = [512, 512]
-    inputCamera.sigma_CB = [1., 0.3, 0.1]
-    camInMsg = messaging.CameraConfigMsg().write(inputCamera)
+    inputCamera.bodyToCameraMrp = [1., 0.3, 0.1]
+    camInMsg = messaging.CameraModelMsg().write(inputCamera)
     pixelLine.cameraConfigInMsg.subscribeTo(camInMsg)
 
     # Set circles
@@ -130,7 +130,7 @@ def pixelLineConverterTestFunction():
     r_Cexp = mapState(state, planet, inputCamera)
     covar_Cexp = mapCovar(inputCircles.uncertainty, state[2], planet, inputCamera)
 
-    dcm_CB = rbk.MRP2C(inputCamera.sigma_CB)
+    dcm_CB = rbk.MRP2C(inputCamera.bodyToCameraMrp)
     dcm_BN = rbk.MRP2C(inputAtt.sigma_BN)
 
     dcm_NC = np.dot(dcm_CB, dcm_BN).T

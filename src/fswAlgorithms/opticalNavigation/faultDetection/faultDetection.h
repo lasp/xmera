@@ -7,7 +7,7 @@
 
 #include <architecture/_GeneralModuleFiles/sys_model.h>
 #include <architecture/messaging/messaging.h>
-#include <architecture/msgPayloadDef/CameraConfigMsgPayload.h>
+#include <architecture/msgPayloadDef/CameraModelMsgPayload.h>
 #include <architecture/msgPayloadDef/NavAttMsgPayload.h>
 #include <architecture/msgPayloadDef/OpNavMsgPayload.h>
 #include <architecture/utilities/astroConstants.h>
@@ -21,11 +21,11 @@ public:
     void reset(uint64_t callTime) override;
     void updateState(uint64_t callTime) override;
 
-    Message<OpNavMsgPayload> opNavOutMsg;                   //!< [-] output navigation message for relative position
-    ReadFunctor<NavAttMsgPayload> attInMsg;                 //!< attitude input message
-    ReadFunctor<OpNavMsgPayload> navMeasPrimaryInMsg;       //!< first measurement input message
-    ReadFunctor<OpNavMsgPayload> navMeasSecondaryInMsg;     //!< second measurement input message
-    ReadFunctor<CameraConfigMsgPayload> cameraConfigInMsg;  //!< camera config inut message
+    Message<OpNavMsgPayload> opNavOutMsg;                  //!< [-] output navigation message for relative position
+    ReadFunctor<NavAttMsgPayload> attInMsg;                //!< attitude input message
+    ReadFunctor<OpNavMsgPayload> navMeasPrimaryInMsg;      //!< first measurement input message
+    ReadFunctor<OpNavMsgPayload> navMeasSecondaryInMsg;    //!< second measurement input message
+    ReadFunctor<CameraModelMsgPayload> cameraConfigInMsg;  //!< camera config inut message
 
     int32_t planetTarget;  //!< The planet targeted (None = 0, Earth = 1, Mars = 2, Jupiter = 3 are allowed)
     double faultMode;      //!< What fault mode to go in: 0 is dissimilar (use the primary measurement and compare with

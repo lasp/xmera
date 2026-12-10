@@ -16,5 +16,5 @@
 
 %include <architecture/msgPayloadDef/PointCloudMsgPayload.h>
 %include <architecture/msgPayloadDef/PairedKeyPointsMsgPayload.h>
-%include <architecture/msgPayloadDef/CameraConfigMsgPayload.h>
+%include <architecture/msgPayloadDef/CameraModelMsgPayload.h>
 %include <architecture/msgPayloadDef/CameraLocalizationMsgPayload.h>

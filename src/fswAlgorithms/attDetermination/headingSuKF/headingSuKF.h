@@ -7,7 +7,7 @@
 
 #include <architecture/_GeneralModuleFiles/sys_model.h>
 #include <architecture/messaging/messaging.h>
-#include <architecture/msgPayloadDef/CameraConfigMsgPayload.h>
+#include <architecture/msgPayloadDef/CameraModelMsgPayload.h>
 #include <architecture/msgPayloadDef/HeadingFilterMsgPayload.h>
 #include <architecture/msgPayloadDef/NavAttMsgPayload.h>
 #include <architecture/msgPayloadDef/OpNavMsgPayload.h>
@@ -21,10 +21,10 @@ public:
     void reset(uint64_t callTime) override;
     void updateState(uint64_t callTime) override;
 
-    Message<OpNavMsgPayload> opnavDataOutMsg;              /*!< output message */
-    Message<HeadingFilterMsgPayload> filtDataOutMsg;       /*!< output message */
-    ReadFunctor<OpNavMsgPayload> opnavDataInMsg;           /*!< input message */
-    ReadFunctor<CameraConfigMsgPayload> cameraConfigInMsg; /*!< (optional) input message */
+    Message<OpNavMsgPayload> opnavDataOutMsg;             /*!< output message */
+    Message<HeadingFilterMsgPayload> filtDataOutMsg;      /*!< output message */
+    ReadFunctor<OpNavMsgPayload> opnavDataInMsg;          /*!< input message */
+    ReadFunctor<CameraModelMsgPayload> cameraConfigInMsg; /*!< (optional) input message */
 
     int putInCameraFrame; /*!< [-] If camera message is found output the result to the camera frame as well as the body
                              and inertial frame*/

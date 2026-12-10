@@ -80,10 +80,10 @@ def icp_init_sim(validICP = True, validCloud = True, normalize = True, rotation_
     ephemeris_input_msg = messaging.EphemerisMsg().write(ephemeris_input_msg_buffer)
     module.ephemerisInMsg.subscribeTo(ephemeris_input_msg)
 
-    camera_input_msg_buffer = messaging.CameraConfigMsgPayload()
-    camera_input_msg_buffer.cameraID = 1
-    camera_input_msg_buffer.sigma_CB = [0.1, 0.2, 0.3]
-    camera_input_msg = messaging.CameraConfigMsg().write(camera_input_msg_buffer)
+    camera_input_msg_buffer = messaging.CameraModelMsgPayload()
+    camera_input_msg_buffer.cameraId = 1
+    camera_input_msg_buffer.bodyToCameraMrp = [0.1, 0.2, 0.3]
+    camera_input_msg = messaging.CameraModelMsg().write(camera_input_msg_buffer)
     module.cameraConfigInMsg.subscribeTo(camera_input_msg)
 
     input_points = np.array([[1, 1, 1], [2, 2, 2], [5, 1, 3], [0, 2, 0], [0, 0, 1], [0, 0, -1]])
@@ -177,7 +177,7 @@ def icp_init_sim(validICP = True, validCloud = True, normalize = True, rotation_
                                    err_msg=('Invalid ICP: ICP parameters vs expected'),
                                    verbose=True)
         BN = rbk.MRP2C(ephemeris_input_msg_buffer.sigma_BN)
-        CB = rbk.MRP2C(camera_input_msg_buffer.sigma_CB)
+        CB = rbk.MRP2C(camera_input_msg_buffer.bodyToCameraMrp)
         np.testing.assert_allclose(np.array(output_Rs).reshape([3, 3]),
                                    np.dot(CB, BN),
                                    rtol=0,

@@ -6,7 +6,7 @@
 
 #include <architecture/_GeneralModuleFiles/sys_model.h>
 #include <architecture/messaging/messaging.h>
-#include <architecture/msgPayloadDef/CameraConfigMsgPayload.h>
+#include <architecture/msgPayloadDef/CameraModelMsgPayload.h>
 #include <architecture/msgPayloadDef/DirectionOfMotionMsgPayload.h>
 #include <architecture/msgPayloadDef/EphemerisMsgPayload.h>
 #include <architecture/msgPayloadDef/NavTransMsgPayload.h>
@@ -33,7 +33,7 @@ public:
     ReadFunctor<NavTransMsgPayload> navTransInMsg;                    //!< translational navigation input message
     ReadFunctor<DirectionOfMotionMsgPayload> directionOfMotionInMsg;  //!< direction of motion input message
     ReadFunctor<PairedKeyPointsMsgPayload> keyPointsInMsg;            //!< key (feature) points input message
-    ReadFunctor<CameraConfigMsgPayload> cameraConfigInMsg;            //!< camera configuration input message
+    ReadFunctor<CameraModelMsgPayload> cameraConfigInMsg;             //!< camera configuration input message
     Message<PointCloudMsgPayload> pointCloudOutMsg;                   //!< point cloud output message
 
 

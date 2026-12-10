@@ -90,6 +90,5 @@ add_subdirectory(simSynch)
 add_subdirectory(thermal/motorThermal)
 add_subdirectory(thermal/sensorThermal)
 
-add_subdirectory(vizard/cielimInterface)
 add_subdirectory(vizard/dataFileToViz)
 add_subdirectory(vizard/vizInterface)

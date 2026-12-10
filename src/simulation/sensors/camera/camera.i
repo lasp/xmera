@@ -13,9 +13,13 @@
 %include <std_string.i>
 %include <std_vector.i>
 %include <architecture/_GeneralModuleFiles/sys_model.i>
+
+%import <simulation/sensors/camera/imageGenerator.i>
+%include <std_shared_ptr.i>
+
 %include "camera.h"
 
 %include <architecture/msgPayloadDef/CameraModelMsgPayload.h>
 %include <architecture/msgPayloadDef/CameraImageMsgPayload.h>
-
-%include <architecture/msgPayloadDef/CameraConfigMsgPayload.h>
+%include <architecture/msgPayloadDef/OpNavCOBMsgPayload.h>
+%include <architecture/msgPayloadDef/ImageDiagnosticsPayload.h>

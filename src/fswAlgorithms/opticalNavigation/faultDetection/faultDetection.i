@@ -13,6 +13,6 @@ STRUCTASLIST(FaultDetectionData)
 
 %include "faultDetection.h"
 
-%include <architecture/msgPayloadDef/CameraConfigMsgPayload.h>
+%include <architecture/msgPayloadDef/CameraModelMsgPayload.h>
 %include <architecture/msgPayloadDef/NavAttMsgPayload.h>
 %include <architecture/msgPayloadDef/OpNavMsgPayload.h>

@@ -6,7 +6,7 @@
 
 #include <architecture/_GeneralModuleFiles/sys_model.h>
 #include <architecture/messaging/messaging.h>
-#include <architecture/msgPayloadDef/CameraConfigMsgPayload.h>
+#include <architecture/msgPayloadDef/CameraModelMsgPayload.h>
 #include <architecture/msgPayloadDef/EphemerisMsgPayload.h>
 #include <architecture/msgPayloadDef/PointCloudMsgPayload.h>
 #include <architecture/msgPayloadDef/SICPMsgPayload.h>
@@ -29,7 +29,7 @@ public:
 
     ReadFunctor<SICPMsgPayload> inputSICPData;                  //!< The output algorithm data
     ReadFunctor<EphemerisMsgPayload> ephemerisInMsg;            //!< ephemeris input message
-    ReadFunctor<CameraConfigMsgPayload> cameraConfigInMsg;      //!< camera configuration input message
+    ReadFunctor<CameraModelMsgPayload> cameraConfigInMsg;       //!< camera configuration input message
     ReadFunctor<PointCloudMsgPayload> inputMeasuredPointCloud;  //!< The input measured data
     Message<PointCloudMsgPayload> measuredPointCloud;           //!< The output fitted point cloud
     Message<SICPMsgPayload> initializeSICPMsg;                  //!< The output algorithm data

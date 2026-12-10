@@ -18,9 +18,9 @@ def  odometry(keyPointData, cameraData, sigma_uv = 0.01):
     TN1 = rbk.MRP2C(keyPointData.sigma_TN_firstImage)
     TN2 = rbk.MRP2C(keyPointData.sigma_TN_secondImage)
 
-    fov = cameraData.fieldOfView
+    fov = cameraData.fieldOfView[0]
     res = cameraData.resolution
-    CB = rbk.MRP2C(cameraData.sigma_CB)
+    CB = rbk.MRP2C(cameraData.bodyToCameraMrp)
 
     CkCkmin1 = np.dot(np.dot(np.dot(CB, BN2), TN2.T), np.dot(np.dot(CB, BN1), TN1.T).T)
 

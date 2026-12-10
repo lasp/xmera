@@ -63,7 +63,7 @@ void CameraTriangulation::updateState(uint64_t currentSimNanos) {
 void CameraTriangulation::readMessages() {
     PointCloudMsgPayload pointCloudInMsgBuffer = this->pointCloudInMsg();
     PairedKeyPointsMsgPayload keyPointsInMsgBuffer = this->keyPointsInMsg();
-    CameraConfigMsgPayload cameraConfigInMsgBuffer = this->cameraConfigInMsg();
+    CameraModelMsgPayload cameraConfigInMsgBuffer = this->cameraConfigInMsg();
 
     /* point cloud message */
     bool validPointCloud = pointCloudInMsgBuffer.valid;
@@ -90,13 +90,13 @@ void CameraTriangulation::readMessages() {
     Eigen::Matrix3d dcm_BN = this->sigma_BN.toRotationMatrix().transpose();
 
     /* camera config message */
-    int cameraIDconfig = cameraConfigInMsgBuffer.cameraID;
+    int cameraIDconfig = cameraConfigInMsgBuffer.cameraId;
     // dcm from body frame B to camera frame C
-    Eigen::MRPd sigma_CB = cArrayToEigenMrp(cameraConfigInMsgBuffer.sigma_CB);
+    Eigen::MRPd sigma_CB = cArrayToEigenMrp(cameraConfigInMsgBuffer.bodyToCameraMrp);
     Eigen::Matrix3d dcm_CB = sigma_CB.toRotationMatrix().transpose();
     // camera parameters
     double alpha = 0;
-    double fieldOfView = cameraConfigInMsgBuffer.fieldOfView;
+    double fieldOfView = cameraConfigInMsgBuffer.fieldOfView[1];
     double resolutionX = cameraConfigInMsgBuffer.resolution[0];
     double resolutionY = cameraConfigInMsgBuffer.resolution[1];
     double pX = 2. * tan(fieldOfView * resolutionX / resolutionY / 2.0);

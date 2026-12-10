@@ -4,6 +4,7 @@
 #include "pointCloudTriangulation.h"
 
 #include <architecture/utilities/logging.h>
+#include <architecture/utilities/macroDefinitions.h>
 
 #include <cmath>
 
@@ -76,7 +77,7 @@ void PointCloudTriangulation::readMessages() {
     NavTransMsgPayload navTransInMsgBuffer = this->navTransInMsg();
     DirectionOfMotionMsgPayload directionOfMotionInMsgBuffer = this->directionOfMotionInMsg();
     PairedKeyPointsMsgPayload keyPointsInMsgBuffer = this->keyPointsInMsg();
-    CameraConfigMsgPayload cameraConfigInMsgBuffer = this->cameraConfigInMsg();
+    CameraModelMsgPayload cameraConfigInMsgBuffer = this->cameraConfigInMsg();
 
     /* velocity information either from ephemeris message or nav message */
     if (this->initialPhase) {
@@ -124,13 +125,13 @@ void PointCloudTriangulation::readMessages() {
     Eigen::Matrix3d dcm_B2N = sigma_B2N.toRotationMatrix().transpose();
 
     /* camera config message */
-    int64_t cameraIDconfig = cameraConfigInMsgBuffer.cameraID;
+    int64_t cameraIDconfig = cameraConfigInMsgBuffer.cameraId;
     // dcm from body frame B to camera frame C
-    Eigen::MRPd sigma_CB = cArrayToEigenMrp(cameraConfigInMsgBuffer.sigma_CB);
+    Eigen::MRPd sigma_CB = cArrayToEigenMrp(cameraConfigInMsgBuffer.bodyToCameraMrp);
     Eigen::Matrix3d dcm_CB = sigma_CB.toRotationMatrix().transpose();
     // camera parameters
     double alpha = 0;
-    double fieldOfView = cameraConfigInMsgBuffer.fieldOfView;
+    double fieldOfView = cameraConfigInMsgBuffer.fieldOfView[1];
     double resolutionX = cameraConfigInMsgBuffer.resolution[0];
     double resolutionY = cameraConfigInMsgBuffer.resolution[1];
     double pX = 2. * tan(fieldOfView * resolutionX / resolutionY / 2.0);

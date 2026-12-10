@@ -5,7 +5,7 @@
 import tempfile, sys
 from xmera import __path__
 bskPath = __path__[0]
-sys.path.append(bskPath + "/../../build/simulation/vizard/cielimInterface/")
+sys.path.append(bskPath + "/../../build/simulation/sensors/camera/cielim/")
 import cielimMessage_pb2
 import delimited_protobuf
 import numpy as np
@@ -16,10 +16,11 @@ from xmera.utilities import SimulationBaseClass
 importErr = False
 reasonErr = ""
 try:
-    from xmera.simulation import cielimInterface
+    from xmera.simulation import camera
+    from xmera.simulation import cielimImageGenerator
 except ImportError:
     importErr = True
-    reasonErr = "\nCielim Interface not built ---check build option"
+    reasonErr = "\nCielim image generator not built ---check build option"
 
 @pytest.mark.skipif(importErr, reason=reasonErr)
 @pytest.mark.parametrize("format", ["RAW", "PNG"])
@@ -37,12 +38,14 @@ def read_write_test(format):
     test_process = unit_test_sim.CreateNewProcess(unit_process_name)
     test_process.addTask(unit_test_sim.CreateNewTask(unit_task_name, test_process_rate))
 
-    module = cielimInterface.CielimInterface()
-    module.modelTag = "cielim_interface"
-    module.setOpNavMode(cielimInterface.ClosedLoopMode_OPEN_LOOP)
+    module = cielimImageGenerator.CielimImageGenerator()
+    module.setOpNavMode(cielimImageGenerator.ClosedLoopMode_OPEN_LOOP)
     module.setSaveFile(tmpdir.name + "/test_proto")
 
-    unit_test_sim.AddModelToTask(unit_task_name, module)
+    camera_module = camera.Camera()
+    camera_module.modelTag = "camera"
+    camera_module.setImageGenerator(module)
+    unit_test_sim.AddModelToTask(unit_task_name, camera_module)
 
     # Create epoch message
     epoch_payload = messaging.EpochMsgPayload()
@@ -53,7 +56,7 @@ def read_write_test(format):
     epoch_payload.minutes = 8
     epoch_payload.seconds = 58
     epoch_message = messaging.EpochMsg().write(epoch_payload)
-    module.epochMessage.subscribeTo(epoch_message)
+    module.epochInMsg.subscribeTo(epoch_message)
 
     # Create diagnostic message
     diagnostics_payload = messaging.ImageDiagnosticsPayload()
@@ -61,7 +64,7 @@ def read_write_test(format):
     diagnostics_payload.areaOfInterestWidthHeight = [100,200]
     diagnostics_payload.threshold = 15/255
     diagnostic_message = messaging.ImageDiagnostics().write(diagnostics_payload)
-    module.imageDiagnosticsMessage.subscribeTo(diagnostic_message)
+    module.imageDiagnosticsInMsg.subscribeTo(diagnostic_message)
 
     # Create camera rendering message
     rendering_payload = messaging.CameraRenderingMsgPayload()
@@ -88,7 +91,7 @@ def read_write_test(format):
     rendering_payload.smear = True
     rendering_payload.wavelengths = [450, 550, 650]
     rendering_message = messaging.CameraRenderingMsg().write(rendering_payload)
-    module.cameraRenderingMessage.subscribeTo(rendering_message)
+    module.cameraRenderingInMsg.subscribeTo(rendering_message)
 
     # Create asteroid parameter message
     asteroid_parameter_payload = messaging.CelestialBodyParametersMsgPayload()
@@ -106,46 +109,42 @@ def read_write_test(format):
     asteroid_parameter_payload.principalAxisDistortion = [1, 0.9, 1.1]
     asteroid_parameter_payload.sigma_BN = [0, 0, 0.5]
 
-    # Create camera message
-    camera_payload = messaging.CameraModelMsgPayload()
-    camera_payload.timeTag = int(0.5*1E9)
-    camera_payload.cameraId = 1
-    camera_payload.parentName = "cielim_sat"
-    camera_payload.fieldOfView = [20*np.pi/180, 15*np.pi/180]
-    camera_payload.bodyToCameraMrp = [1/3,-1/3,-1/3]
-    camera_payload.cameraBodyFramePosition = [1,1,1]
-    camera_payload.resolution = [4000, 3000]
-    camera_payload.renderRate = 10000
-    camera_payload.focalLength = 0.1
-    camera_payload.readNoise = 10
-    camera_payload.shotNoise = True
-    camera_payload.darkCurrent = 0.11
-    camera_payload.systemGain = 1
-    camera_payload.gaussianPointSpreadFunction = 5
-    camera_payload.exposureTime = 0.1
-    camera_payload.apertureRadius = 0.2
-    camera_payload.sensorWidth = 0.5
-    camera_payload.sensorHeight = 0.6
-    camera_payload.fullWellCapacity = 1000.5
-    camera_payload.integrationWeightFactor = 1.1
-    camera_payload.gammaCorrection = 1.1
-    camera_payload.redQuantumEfficiency = [0.8, 0.7, 0.6]
-    camera_payload.greenQuantumEfficiency = [0.5, 0.6, 0.7]
-    camera_payload.blueQuantumEfficiency = [0.6, 0.7, 0.6]
-    camera_payload.horizontalVignetting = [0.1, 0.2, 0.3, 0.4]
-    camera_payload.verticalVignetting = [0.5, 0.6, 0.7, 0.8]
-    camera_payload.distortion = [0.2, 0.4, 0.6, 0.8, 1.0]
-    camera_payload.transmission = 0.9
-    camera_payload.imageFormat = format
-    camera_payload.bitDepth = 12
-    camera_payload.darkCurrentPattern = 42
-    camera_payload.darkCurrentStdDeviation = 0.02
-    camera_payload.isGrayscale = True
-    camera_payload.pixelDefectPattern = 7
-    camera_payload.stuckPixelRate = 0.01
-    camera_payload.deadPixelRate = 0.03
-    camera_message = messaging.CameraModelMsg().write(camera_payload)
-    module.cameraModelMessage.subscribeTo(camera_message)
+    # Configure the camera
+    camera_module.setCameraId(1)
+    camera_module.setParentName("cielim_sat")
+    camera_module.setFieldOfView([20*np.pi/180, 15*np.pi/180])
+    camera_module.setBodyToCameraMrp([1/3, -1/3, -1/3])
+    camera_module.setCameraBodyFramePosition([1, 1, 1])
+    camera_module.setResolution([4000, 3000])
+    camera_module.setImageCadence(10000)
+    camera_module.setFocalLength(0.1)
+    camera_module.setReadNoise(10)
+    camera_module.setShotNoise(True)
+    camera_module.setDarkCurrent(0.11)
+    camera_module.setSystemGain(1)
+    camera_module.setGaussianPointSpreadFunction(5)
+    camera_module.setExposureTime(0.1)
+    camera_module.setApertureRadius(0.2)
+    camera_module.setSensorWidth(0.5)
+    camera_module.setSensorHeight(0.6)
+    camera_module.setFullWellCapacity(1000.5)
+    camera_module.setIntegrationWeightFactor(1.1)
+    camera_module.setGammaCorrection(1.1)
+    camera_module.setRedQuantumEfficiency([0.8, 0.7, 0.6])
+    camera_module.setGreenQuantumEfficiency([0.5, 0.6, 0.7])
+    camera_module.setBlueQuantumEfficiency([0.6, 0.7, 0.6])
+    camera_module.setHorizontalVignetting([0.1, 0.2, 0.3, 0.4])
+    camera_module.setVerticalVignetting([0.5, 0.6, 0.7, 0.8])
+    camera_module.setDistortion([0.2, 0.4, 0.6, 0.8, 1.0])
+    camera_module.setTransmission(0.9)
+    camera_module.setImageFormat(format)
+    camera_module.setBitDepth(12)
+    camera_module.setDarkCurrentPattern(42)
+    camera_module.setDarkCurrentStdDeviation(0.02)
+    camera_module.setIsGrayscale(True)
+    camera_module.setPixelDefectPattern(7)
+    camera_module.setStuckPixelRate(0.01)
+    camera_module.setDeadPixelRate(0.03)
 
     # Create spacecraft message
     spacecraft_payload = messaging.SCStatesMsgPayload()
@@ -153,7 +152,7 @@ def read_write_test(format):
     spacecraft_payload.v_BN_N = [4, 5, 6]
     spacecraft_payload.sigma_BN = [np.sqrt(2)/2, 0, -np.sqrt(2)/2]
     spacecraft_message = messaging.SCStatesMsg().write(spacecraft_payload)
-    module.spacecraftMessage.subscribeTo(spacecraft_message)
+    module.spacecraftInMsg.subscribeTo(spacecraft_message)
 
     # Create spice body messages using a similar structure to the factory (for ease of implementation)
     class GravBodies:
@@ -187,7 +186,7 @@ def read_write_test(format):
     bodies_message_list.append(asteroid_data)
 
     for gravBody in grav_bodies:
-        body = cielimInterface.SpiceBody()
+        body = cielimImageGenerator.SpiceBody()
         body.name = gravBody.planetName
         body.isCentralBody = gravBody.isCentralBody
         body.spiceStateMessage.subscribeTo(gravBody.planetBodyInMsg)
@@ -195,11 +194,16 @@ def read_write_test(format):
             body.celestialParametersMessage.subscribeTo(gravBody.celestialParametersInMsg)
         module.addCelestialBody(body)
 
+    bodies = module.getCelestialBodies()
+    assert [b.name for b in bodies] == [g.planetName for g in grav_bodies]
+    assert [b.isCentralBody for b in bodies] == [g.isCentralBody for g in grav_bodies]
+
     # Run block
     unit_test_sim.InitializeSimulation()
     unit_test_sim.ConfigureStopTime(int(1e9))
     unit_test_sim.ExecuteSimulation()
     module.closeProtobufFile()
+    camera_payload = camera_module.cameraModelOutMsg.read()
 
     # Read the existing address book.
     file_handle = open(module.getSaveFilename(), "rb")

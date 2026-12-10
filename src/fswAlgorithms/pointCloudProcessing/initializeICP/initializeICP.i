@@ -17,4 +17,4 @@
 %include <architecture/msgPayloadDef/SICPMsgPayload.h>
 %include <architecture/msgPayloadDef/PointCloudMsgPayload.h>
 %include <architecture/msgPayloadDef/EphemerisMsgPayload.h>
-%include <architecture/msgPayloadDef/CameraConfigMsgPayload.h>
+%include <architecture/msgPayloadDef/CameraModelMsgPayload.h>

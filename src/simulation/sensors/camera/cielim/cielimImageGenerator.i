@@ -1,27 +1,26 @@
 // SPDX-License-Identifier: ISC
 // Copyright (c) 2023, Laboratory for Atmospheric and Space Physics, University of Colorado at Boulder
 
-%module cielimInterface
+%module cielimImageGenerator
 %{
-    #include "cielimInterface.h"
-    #include "../_GeneralModuleFiles/vizStructures.h"
+    #include "cielimImageGenerator.h"
 %}
 
 %include <std_string.i>
 %include <architecture/_GeneralModuleFiles/swig_conly_data.i>
 %include <architecture/_GeneralModuleFiles/swig_eigen.i>
-%include <architecture/_GeneralModuleFiles/sys_model.i>
 %include <std_vector.i>
 
-%include "cielimInterface.h"
+%import <simulation/sensors/camera/imageGenerator.i>
+%include <std_shared_ptr.i>
+%shared_ptr(CielimImageGenerator)
 
-%include <architecture/msgPayloadDef/CameraModelMsgPayload.h>
-%include <architecture/msgPayloadDef/OpNavCOBMsgPayload.h>
+%include "cielimImageGenerator.h"
+%template(SpiceBodyVector) std::vector<SpiceBody>;
+
 %include <architecture/msgPayloadDef/SCStatesMsgPayload.h>
 %include <architecture/msgPayloadDef/ImageDiagnosticsPayload.h>
-%include <architecture/msgPayloadDef/CameraImageMsgPayload.h>
 %include <architecture/msgPayloadDef/SpicePlanetStateMsgPayload.h>
 %include <architecture/msgPayloadDef/EpochMsgPayload.h>
-
 %include <architecture/msgPayloadDef/CelestialBodyParametersMsgPayload.h>
 %include <architecture/msgPayloadDef/CameraRenderingMsgPayload.h>

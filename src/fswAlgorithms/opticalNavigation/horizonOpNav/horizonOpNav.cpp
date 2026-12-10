@@ -102,7 +102,7 @@ void HorizonOpNav::updateState(uint64_t callTime) {
     double dcm_NC[3][3], dcm_CB[3][3], dcm_BN[3][3], Q[3][3], B[3][3];
     double planetRad_Eq;
     double covar_In_C[3][3], covar_In_B[3][3], covar_In_N[3][3];
-    CameraConfigMsgPayload cameraSpecs;
+    CameraModelMsgPayload cameraSpecs;
     OpNavLimbMsgPayload limbIn;
     OpNavMsgPayload opNavMsgOut = {};
     NavAttMsgPayload attInfo;
@@ -141,7 +141,7 @@ void HorizonOpNav::updateState(uint64_t callTime) {
 
     /*! Build DCMs */
     this->planetTarget = (int32_t) limbIn.planetIds;
-    MRP2C(cameraSpecs.sigma_CB, dcm_CB);
+    MRP2C(cameraSpecs.bodyToCameraMrp, dcm_CB);
     MRP2C(attInfo.sigma_BN, dcm_BN);
     m33MultM33(dcm_CB, dcm_BN, dcm_NC);
     m33Transpose(dcm_NC, dcm_NC);
@@ -161,8 +161,8 @@ void HorizonOpNav::updateState(uint64_t callTime) {
     alpha = 0;
     double pX, pY;
     /* compute sensorSize/focalLength = 2*tan(FOV/2) */
-    pX = 2. * tan(cameraSpecs.fieldOfView * cameraSpecs.resolution[0] / cameraSpecs.resolution[1] / 2.0);
-    pY = 2. * tan(cameraSpecs.fieldOfView / 2.0);
+    pX = 2. * tan(cameraSpecs.fieldOfView[1] * cameraSpecs.resolution[0] / cameraSpecs.resolution[1] / 2.0);
+    pY = 2. * tan(cameraSpecs.fieldOfView[1] / 2.0);
     d_x = cameraSpecs.resolution[0] / pX;
     d_y = cameraSpecs.resolution[1] / pY;
     u_p = cameraSpecs.resolution[0] / 2;
