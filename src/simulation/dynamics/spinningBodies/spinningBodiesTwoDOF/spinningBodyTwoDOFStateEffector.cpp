@@ -143,7 +143,7 @@ void SpinningBodyTwoDOFStateEffector::updateEffectorMassProps(double integTime) 
     this->effProps.mEff = this->mass;
 
     // Lock the axis if the flag is set to 1
-    Eigen::MatrixXd zeroMatrix = Eigen::MatrixXd::Constant(1, 1, 0.0);
+    Eigen::Matrix<double, 1, 1> const zeroMatrix = Eigen::Matrix<double, 1, 1>::Zero();
     if (this->lockFlag1 == 1) { this->theta1DotState->setState(zeroMatrix); }
     if (this->lockFlag2 == 1) { this->theta2DotState->setState(zeroMatrix); }
 

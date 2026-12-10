@@ -249,42 +249,46 @@ void Spacecraft::initializeDynamics() {
 /*! This method is used to update the mass properties of the entire spacecraft using contributions from stateEffectors
  */
 void Spacecraft::updateSCMassProps(double time) {
-    // - Zero the properties which will get populated in this method
-    (*this->m_SC).setZero();
-    (*this->mDot_SC).setZero();
-    (*this->c_B).setZero();
-    (*this->ISCPntB_B).setZero();
-    (*this->cPrime_B).setZero();
-    (*this->cDot_B).setZero();
-    (*this->ISCPntBPrime_B).setZero();
+    // Sum the mass properties in fixed-size local values, then write each property once.
+    double mLocal_SC = 0.0;
+    double mDotLocal_SC = 0.0;
+    Eigen::Vector3d cLocal_B = Eigen::Vector3d::Zero();
+    Eigen::Matrix3d ISCLocalPntB_B = Eigen::Matrix3d::Zero();
+    Eigen::Vector3d cPrimeLocal_B = Eigen::Vector3d::Zero();
+    Eigen::Matrix3d ISCLocalPntBPrime_B = Eigen::Matrix3d::Zero();
 
     // Add in hubs mass props to the spacecraft mass props
     this->hub.updateEffectorMassProps(time);
-    (*this->m_SC)(0, 0) += this->hub.effProps.mEff;
-    (*this->ISCPntB_B) += this->hub.effProps.IEffPntB_B;
-    (*this->c_B) += this->hub.effProps.mEff * this->hub.effProps.rEff_CB_B;
+    mLocal_SC += this->hub.effProps.mEff;
+    ISCLocalPntB_B += this->hub.effProps.IEffPntB_B;
+    cLocal_B += this->hub.effProps.mEff * this->hub.effProps.rEff_CB_B;
 
     // - Loop through state effectors to get mass props
-    std::vector<StateEffector*>::iterator it;
-    for (it = this->states.begin(); it != this->states.end(); it++) {
-        (*it)->updateEffectorMassProps(time);
+    for (auto* effector : this->states) {
+        effector->updateEffectorMassProps(time);
         // - Add in effectors mass props into mass props of spacecraft
-        (*this->m_SC)(0, 0) += (*it)->effProps.mEff;
-        (*this->mDot_SC)(0, 0) += (*it)->effProps.mEffDot;
-        (*this->ISCPntB_B) += (*it)->effProps.IEffPntB_B;
-        (*this->c_B) += (*it)->effProps.mEff * (*it)->effProps.rEff_CB_B;
-        (*this->ISCPntBPrime_B) += (*it)->effProps.IEffPrimePntB_B;
-        (*this->cPrime_B) += (*it)->effProps.mEff * (*it)->effProps.rEffPrime_CB_B;
-        // For high fidelity mass depletion, this is left out: += (*it)->effProps.mEffDot*(*it)->effProps.rEff_CB_B
+        mLocal_SC += effector->effProps.mEff;
+        mDotLocal_SC += effector->effProps.mEffDot;
+        ISCLocalPntB_B += effector->effProps.IEffPntB_B;
+        cLocal_B += effector->effProps.mEff * effector->effProps.rEff_CB_B;
+        ISCLocalPntBPrime_B += effector->effProps.IEffPrimePntB_B;
+        cPrimeLocal_B += effector->effProps.mEff * effector->effProps.rEffPrime_CB_B;
+        // For high fidelity mass depletion, this is left out: +=
+        // effector->effProps.mEffDot*effector->effProps.rEff_CB_B
     }
 
     // Divide c_B and cPrime_B by the total mass of the spaceCraft to finalize c_B and cPrime_B
-    (*this->c_B) = (*this->c_B) / (*this->m_SC)(0, 0);
-    (*this->cPrime_B) = (*this->cPrime_B) / (*this->m_SC)(0, 0)
-                      - (*this->mDot_SC)(0, 0) * (*this->c_B) / (*this->m_SC)(0, 0) / (*this->m_SC)(0, 0);
+    cLocal_B = cLocal_B / mLocal_SC;
+    cPrimeLocal_B = cPrimeLocal_B / mLocal_SC - mDotLocal_SC * cLocal_B / mLocal_SC / mLocal_SC;
     Eigen::Vector3d omegaLocal_BN_B = hubOmega_BN_B->getState();
-    Eigen::Vector3d cLocal_B = (*this->c_B);
-    (*this->cDot_B) = (*this->cPrime_B) + omegaLocal_BN_B.cross(cLocal_B);
+
+    (*this->m_SC)(0, 0) = mLocal_SC;
+    (*this->mDot_SC)(0, 0) = mDotLocal_SC;
+    *this->c_B = cLocal_B;
+    *this->ISCPntB_B = ISCLocalPntB_B;
+    *this->cPrime_B = cPrimeLocal_B;
+    *this->ISCPntBPrime_B = ISCLocalPntBPrime_B;
+    *this->cDot_B = cPrimeLocal_B + omegaLocal_BN_B.cross(cLocal_B);
 }
 
 /*! This method is solving Xdot = F(X,t) for the system. The hub needs to calculate its derivatives, along with all of
