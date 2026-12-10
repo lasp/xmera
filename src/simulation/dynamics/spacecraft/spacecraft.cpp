@@ -11,6 +11,7 @@
 #include <simulation/dynamics/_GeneralModuleFiles/Rk4Integrator.h>
 
 #include <iostream>
+#include <memory>
 
 /*! This is the constructor, setting variables to default values */
 Spacecraft::Spacecraft() {
@@ -26,7 +27,7 @@ Spacecraft::Spacecraft() {
     this->dvAccum_CN_N.setZero();
 
     // - Set integrator as RK4 by default
-    this->setIntegrator(new Rk4Integrator());
+    this->setIntegrator(std::make_unique<Rk4Integrator>());
 }
 
 /*! This is the destructor, nothing to report here */

@@ -5,13 +5,15 @@
 
 #include <architecture/utilities/logging.h>
 
-void DynamicObject::setIntegrator(StateVecIntegrator* newIntegrator) {
+#include <utility>
+
+void DynamicObject::setIntegrator(std::unique_ptr<StateVecIntegrator> newIntegrator) {
     if (!newIntegrator) {
         xmera::logging::get(this->modelTag)->error("New integrator cannot be a null pointer");
         return;
     }
 
-    this->integrator.reset(newIntegrator);
+    this->integrator = std::move(newIntegrator);
 }
 
 void DynamicObject::integrateState(double integrateToThisTime) {

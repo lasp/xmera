@@ -55,7 +55,7 @@ public:
     void integrateState(double t);
 
     /** Replaces the integrator in use. The dynamic object deletes the previous integrator. */
-    void setIntegrator(StateVecIntegrator* newIntegrator);
+    void setIntegrator(std::unique_ptr<StateVecIntegrator> newIntegrator);
 
 public:
     double timeStep;   /**< [s] integration time step */
