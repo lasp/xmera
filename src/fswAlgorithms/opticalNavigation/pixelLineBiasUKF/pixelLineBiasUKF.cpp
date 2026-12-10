@@ -366,7 +366,8 @@ void PixelLineBiasUKF::pixelLineBiasUKFMeasModel() {
     double pX, pY;
     /* compute sensorSize/focalLength = 2*tan(FOV/2) */
     pX = 2.
-       * tan(this->cameraSpecs.fieldOfView[1] * this->cameraSpecs.resolution[0] / this->cameraSpecs.resolution[1] / 2.0);
+       * tan(this->cameraSpecs.fieldOfView[1] * this->cameraSpecs.resolution[0] / this->cameraSpecs.resolution[1]
+             / 2.0);
     pY = 2. * tan(this->cameraSpecs.fieldOfView[1] / 2.0);
     X = pX / this->cameraSpecs.resolution[0];
     Y = pY / this->cameraSpecs.resolution[1];

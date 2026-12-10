@@ -29,11 +29,11 @@ public:
     void relODStateProp(double* stateInOut, double dt);
     void pixelLineBiasUKFMeasModel();
 
-    Message<NavTransMsgPayload> navStateOutMsg;             //!< navigation translation output message
-    Message<PixelLineFilterMsgPayload> filtDataOutMsg;      //!< output filter data message
-    ReadFunctor<OpNavCirclesMsgPayload> circlesInMsg;       //!< [-] input messages with circles information
+    Message<NavTransMsgPayload> navStateOutMsg;            //!< navigation translation output message
+    Message<PixelLineFilterMsgPayload> filtDataOutMsg;     //!< output filter data message
+    ReadFunctor<OpNavCirclesMsgPayload> circlesInMsg;      //!< [-] input messages with circles information
     ReadFunctor<CameraModelMsgPayload> cameraConfigInMsg;  //!< camera config input message
-    ReadFunctor<NavAttMsgPayload> attInMsg;                 //!< attitude input message
+    ReadFunctor<NavAttMsgPayload> attInMsg;                //!< attitude input message
 
     int moduleId;  //!< module ID
 
@@ -82,7 +82,7 @@ public:
     double maxTimeJump;          //!< [s] Maximum time jump to allow in propagation
 
     OpNavCirclesMsgPayload circlesInBuffer;  //!< [-] ST sensor data read in from message bus
-    CameraModelMsgPayload cameraSpecs;      //!< [-] Camera specs for nav
+    CameraModelMsgPayload cameraSpecs;       //!< [-] Camera specs for nav
     NavAttMsgPayload attInfo;                //!< [-] Att info for frame transformation
 };
 

@@ -29,7 +29,7 @@ public:
 
     ReadFunctor<SICPMsgPayload> inputSICPData;                  //!< The output algorithm data
     ReadFunctor<EphemerisMsgPayload> ephemerisInMsg;            //!< ephemeris input message
-    ReadFunctor<CameraModelMsgPayload> cameraConfigInMsg;      //!< camera configuration input message
+    ReadFunctor<CameraModelMsgPayload> cameraConfigInMsg;       //!< camera configuration input message
     ReadFunctor<PointCloudMsgPayload> inputMeasuredPointCloud;  //!< The input measured data
     Message<PointCloudMsgPayload> measuredPointCloud;           //!< The output fitted point cloud
     Message<SICPMsgPayload> initializeSICPMsg;                  //!< The output algorithm data

@@ -21,10 +21,10 @@ public:
     void reset(uint64_t callTime) override;
     void updateState(uint64_t callTime) override;
 
-    Message<OpNavMsgPayload> opNavOutMsg;                   //!< [-] output navigation message for relative position
-    ReadFunctor<NavAttMsgPayload> attInMsg;                 //!< attitude input message
-    ReadFunctor<OpNavMsgPayload> navMeasPrimaryInMsg;       //!< first measurement input message
-    ReadFunctor<OpNavMsgPayload> navMeasSecondaryInMsg;     //!< second measurement input message
+    Message<OpNavMsgPayload> opNavOutMsg;                  //!< [-] output navigation message for relative position
+    ReadFunctor<NavAttMsgPayload> attInMsg;                //!< attitude input message
+    ReadFunctor<OpNavMsgPayload> navMeasPrimaryInMsg;      //!< first measurement input message
+    ReadFunctor<OpNavMsgPayload> navMeasSecondaryInMsg;    //!< second measurement input message
     ReadFunctor<CameraModelMsgPayload> cameraConfigInMsg;  //!< camera config inut message
 
     int32_t planetTarget;  //!< The planet targeted (None = 0, Earth = 1, Mars = 2, Jupiter = 3 are allowed)

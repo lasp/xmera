@@ -20,9 +20,9 @@ class OpNavPoint : public SysModel {
 public:
     void reset(uint64_t callTime) override;
     void updateState(uint64_t callTime) override;
-    Message<AttGuidMsgPayload> attGuidanceOutMsg;           /*!< The name of the output message*/
-    ReadFunctor<OpNavMsgPayload> opnavDataInMsg;            /*!< The name of the Input message*/
-    ReadFunctor<NavAttMsgPayload> imuInMsg;                 /*!< The name of the incoming IMU message*/
+    Message<AttGuidMsgPayload> attGuidanceOutMsg;          /*!< The name of the output message*/
+    ReadFunctor<OpNavMsgPayload> opnavDataInMsg;           /*!< The name of the Input message*/
+    ReadFunctor<NavAttMsgPayload> imuInMsg;                /*!< The name of the incoming IMU message*/
     ReadFunctor<CameraModelMsgPayload> cameraConfigInMsg;  //!< The name of the camera config message
 
     double minUnitMag;          /*!< -- The minimally acceptable norm of opNav body vector*/

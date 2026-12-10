@@ -21,9 +21,9 @@ public:
     void reset(uint64_t callTime) override;
     void updateState(uint64_t callTime) override;
 
-    Message<OpNavMsgPayload> opnavDataOutMsg;              /*!< output message */
-    Message<HeadingFilterMsgPayload> filtDataOutMsg;       /*!< output message */
-    ReadFunctor<OpNavMsgPayload> opnavDataInMsg;           /*!< input message */
+    Message<OpNavMsgPayload> opnavDataOutMsg;             /*!< output message */
+    Message<HeadingFilterMsgPayload> filtDataOutMsg;      /*!< output message */
+    ReadFunctor<OpNavMsgPayload> opnavDataInMsg;          /*!< input message */
     ReadFunctor<CameraModelMsgPayload> cameraConfigInMsg; /*!< (optional) input message */
 
     int putInCameraFrame; /*!< [-] If camera message is found output the result to the camera frame as well as the body

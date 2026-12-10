@@ -33,7 +33,7 @@ public:
     ReadFunctor<NavTransMsgPayload> navTransInMsg;                    //!< translational navigation input message
     ReadFunctor<DirectionOfMotionMsgPayload> directionOfMotionInMsg;  //!< direction of motion input message
     ReadFunctor<PairedKeyPointsMsgPayload> keyPointsInMsg;            //!< key (feature) points input message
-    ReadFunctor<CameraModelMsgPayload> cameraConfigInMsg;            //!< camera configuration input message
+    ReadFunctor<CameraModelMsgPayload> cameraConfigInMsg;             //!< camera configuration input message
     Message<PointCloudMsgPayload> pointCloudOutMsg;                   //!< point cloud output message
 
 
