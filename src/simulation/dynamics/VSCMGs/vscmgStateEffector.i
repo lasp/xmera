@@ -16,7 +16,7 @@
 %include <simulation/dynamics/_GeneralModuleFiles/stateEffector.h>
 %include <simulation/dynamics/_GeneralModuleFiles/dynamicEffector.h>
 %include <simulation/dynamics/_GeneralModuleFiles/dynParamManager.h>
-%include <simulation/dynamics/_GeneralModuleFiles/dynamicObject.h>
+%include <simulation/dynamics/_GeneralModuleFiles/dynamicObject.i>
 %include "vscmgStateEffector.h"
 
 %include <architecture/msgPayloadDef/VSCMGCmdMsgPayload.h>
