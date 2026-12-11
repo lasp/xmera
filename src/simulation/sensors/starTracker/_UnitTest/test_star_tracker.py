@@ -18,8 +18,8 @@ def list_stack(vec, sim_stop_time, unit_proc_rate):
 def set_random_walk(self, sen_noise_std = 0.0, error_bounds = [[1e6], [1e6], [1e6]]):
     # sets the module random walk variables
     p_matrix = [[sen_noise_std, 0., 0.], [0., sen_noise_std, 0.], [0., 0., sen_noise_std]]
-    self.setPMatrix(p_matrix)
-    self.setWalkBounds(error_bounds)
+    self.PMatrix = p_matrix
+    self.walkBounds = error_bounds
 
 # uncomment this line is this test is to be skipped in the global unit test run, adjust message as needed
 # @pytest.mark.skipif(conditionstring)
@@ -64,7 +64,8 @@ def test_starTracker(show_plots, use_flag, test_case):
         sim_stop_time = 0.5
         prv_cb = [0.0, 0.0, 10.0 * macros.D2R]
         dcm_cb = rbk.PRV2C(prv_cb)
-        str_tracker.setDcmCB(dcm_cb)
+        str_tracker.dcm_CB = dcm_cb
+        np.testing.assert_allclose(str_tracker.dcm_CB, dcm_cb)
         sigma_bn = np.array([-0.390614710591786, -0.503642740963740, 0.462959869561285])
         sigma_cb = rbk.C2MRP(dcm_cb)
         sigma_cn = rbk.addMRP(sigma_bn, sigma_cb)
@@ -78,6 +79,8 @@ def test_starTracker(show_plots, use_flag, test_case):
         noise_std = 0.1
         std_correction_factor = 1.5  # This needs to be used because of the Gauss Markov module. need to fix the GM module
         set_random_walk(str_tracker, noise_std * std_correction_factor, [[1.0e-13], [1.0e-13], [1.0e-13]])
+        np.testing.assert_allclose(np.diag(str_tracker.PMatrix), [noise_std * std_correction_factor] * 3)
+        np.testing.assert_allclose(np.ravel(str_tracker.walkBounds), [1.0e-13] * 3)
         sigma_bn = np.array([0, 0, 0])
         sc_states_message_data.sigma_BN = sigma_bn
         true_vector['qInrtl2Case'] = [noise_std] * 3
@@ -99,7 +102,7 @@ def test_starTracker(show_plots, use_flag, test_case):
     elif test_case == 'angular velocity check':
         prv_cb = [10.0 * macros.D2R, 0.0, 0.0]
         dcm_cb = rbk.PRV2C(prv_cb)
-        str_tracker.setDcmCB(dcm_cb)
+        str_tracker.dcm_CB = dcm_cb
         sim_stop_time = unit_proc_rate_s
         sigma_bn = np.array([0, 0, 0])
         sc_states_message_data.sigma_BN = sigma_bn

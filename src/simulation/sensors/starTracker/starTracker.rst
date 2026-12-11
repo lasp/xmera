@@ -31,3 +31,34 @@ provides information on what this message is used for.
     * - sensorOutMsg
       - :ref:`STSensorMsgPayload`
       - sensor output state message
+
+
+Module Settings
+---------------
+Set these attributes from Python before the simulation starts.
+
+.. list-table:: Module Settings
+    :widths: 25 25 50
+    :header-rows: 1
+
+    * - Attribute
+      - Type
+      - Description
+    * - dcm_CB
+      - 3x3 matrix
+      - Direction cosine matrix from the body frame B to the case frame C. The default is the identity matrix.
+    * - PMatrix
+      - 3x3 matrix
+      - Matrix square root of the attitude error covariance. Do not use the covariance. The default is zero, which
+        gives no noise.
+    * - walkBounds
+      - 3 vector
+      - [rad] Limit of the random walk for each error component. The module uses each limit as a 3-sigma limit.
+        A value of zero or less removes the limit. The default is zero.
+
+For example::
+
+    tracker = starTracker.StarTracker()
+    tracker.dcm_CB = dcm_CB
+    tracker.PMatrix = np.diag([sigma, sigma, sigma])
+    tracker.walkBounds = [bound, bound, bound]
