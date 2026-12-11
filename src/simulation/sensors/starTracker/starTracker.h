@@ -42,19 +42,18 @@ public:
 
 
 private:
-    uint64_t sensorTimeTag = 0;  //!< [ns] Current time tag for sensor out
-    Eigen::Matrix3d
-        PMatrix;  //!< Cholesky-decomposition or matrix square root of the covariance matrix to apply errors with
-    Eigen::Vector3d walkBounds{0.0, 0.0, 0.0};  //!< "3-sigma" errors to permit for states
-    Eigen::Vector3d navErrors{0.0, 0.0, 0.0};   //!< Current navigation errors applied to truth
-    Eigen::Matrix3d dcm_CB;                     //!< Transformation matrix from body to case
-    STSensorMsgPayload trueValues;              //!< Total measurement without perturbations
-    STSensorMsgPayload sensedValues;            //!< Total measurement including perturbations
-    Eigen::Vector3d mrpErrors{0.0, 0.0, 0.0};   //!< Errors to be applied to the input MRP set indicating whether
-    SCStatesMsgPayload scState;                 //!< Module variable where the input State Data message is stored
-    Eigen::Matrix3d AMatrix;                    //!< AMatrix that we use for error propagation
-    GaussMarkov<3> errorModel;                  //!< Gauss-markov error states
-    uint64_t previousSimTime = 0;               //!< [ns] Previous sim time
+    uint64_t sensorTimeTag = 0;                           //!< [ns] Current time tag for sensor out
+    Eigen::Matrix3d PMatrix{Eigen::Matrix3d::Zero()};     //!< Matrix square root of the error covariance
+    Eigen::Vector3d walkBounds{Eigen::Vector3d::Zero()};  //!< "3-sigma" errors to permit for states
+    Eigen::Vector3d navErrors{Eigen::Vector3d::Zero()};   //!< Current navigation errors applied to truth
+    Eigen::Matrix3d dcm_CB{Eigen::Matrix3d::Identity()};  //!< Transformation matrix from body to case
+    STSensorMsgPayload trueValues{};                      //!< Total measurement without perturbations
+    STSensorMsgPayload sensedValues{};                    //!< Total measurement including perturbations
+    Eigen::Vector3d mrpErrors{Eigen::Vector3d::Zero()};   //!< Errors to apply to the input MRP set
+    SCStatesMsgPayload scState{};                      //!< Module variable where the input State Data message is stored
+    Eigen::Matrix3d AMatrix{Eigen::Matrix3d::Zero()};  //!< AMatrix that we use for error propagation
+    GaussMarkov<3> errorModel;                         //!< Gauss-markov error states
+    uint64_t previousSimTime = 0;                      //!< [ns] Previous sim time
     Eigen::Vector4d betaPrevious_CN{
         1.0,
         0.0,
