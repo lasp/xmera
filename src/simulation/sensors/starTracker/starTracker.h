@@ -36,7 +36,6 @@ public:
 
 
 private:
-    uint64_t sensorTimeTag = 0;                           //!< [ns] Current time tag for sensor out
     Eigen::Matrix3d PMatrix{Eigen::Matrix3d::Zero()};     //!< Matrix square root of the error covariance
     Eigen::Vector3d walkBounds{Eigen::Vector3d::Zero()};  //!< "3-sigma" errors to permit for states
     Eigen::Vector3d navErrors{Eigen::Vector3d::Zero()};   //!< Current navigation errors applied to truth

@@ -30,7 +30,6 @@ void StarTracker::reset(uint64_t currentSimNanos) {
  */
 void StarTracker::readInputMessages() {
     this->scState = this->scStateInMsg();
-    this->sensorTimeTag = this->scStateInMsg.timeWritten();
 }
 
 /*!
@@ -52,7 +51,6 @@ void StarTracker::applySensorErrors() {
 
     Eigen::Vector3d const sigmaSensed = addMrp(cArrayToEigenVector(this->scState.sigma_BN), this->mrpErrors);
     this->computeQuaternion(&sigmaSensed, &this->sensedValues);
-    this->sensedValues.timeTag = this->sensorTimeTag;
 }
 
 /*!
