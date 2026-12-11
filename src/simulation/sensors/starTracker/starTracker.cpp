@@ -20,19 +20,7 @@ void StarTracker::reset(uint64_t currentSimNanos) {
         xmera::logging::get(this->modelTag)->error("starTracker.scStateInMsg was not linked.");
     }
 
-    int numStates = 3;
-
-    this->AMatrix.setIdentity(numStates, numStates);
-
-    //! - Alert the user if the noise matrix was not the right size.  That'd be bad.
-    if (this->PMatrix.size() != numStates * numStates) {
-        xmera::logging::get(this->modelTag)->error("Your process noise matrix (PMatrix) is not 3*3. Quitting.");
-        return;
-    }
-    if (this->walkBounds.size() != numStates) {
-        xmera::logging::get(this->modelTag)->error("Your walkbounds is not size 3. Quitting");
-        return;
-    }
+    this->AMatrix.setIdentity();
     this->errorModel.setPropMatrix(this->AMatrix);
     this->errorModel.setNoiseMatrix(this->PMatrix);
     this->errorModel.setRNGSeed(this->RNGSeed);
