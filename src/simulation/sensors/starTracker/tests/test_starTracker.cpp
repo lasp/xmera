@@ -104,3 +104,21 @@ TEST(StarTrackerTest, AngularVelocity) {
         for (int k = 0; k < 3; ++k) { EXPECT_NEAR(moduleDeg(k), truthDeg[i](k), 1e-6); }
     }
 }
+
+//! A second reset restores the initial state, so a repeated run gives the same output.
+TEST(StarTrackerTest, ResetRestoresInitialState) {
+    StarTracker st;
+    st.setDcmCB(prvToDcm(Eigen::Vector3d(10.0 * D2R, 0.0, 0.0)));
+    st.setPMatrix(Eigen::Matrix3d::Identity() * 1e-3);
+    st.setWalkBounds(Eigen::Vector3d::Constant(1e-2));
+
+    auto const seq = sigmaBnFromAngles({0.0, 1.0, 2.0, 3.0, 4.0}, Eigen::Vector3d(1.0, 0.0, 0.0));
+    auto const first = drive(st, seq);
+    auto const second = drive(st, seq);
+
+    ASSERT_EQ(first.size(), second.size());
+    for (size_t i = 0; i < first.size(); ++i) {
+        EXPECT_EQ(first[i].beta_CN, second[i].beta_CN) << "sample " << i;
+        EXPECT_EQ(first[i].omega_CN_C, second[i].omega_CN_C) << "sample " << i;
+    }
+}

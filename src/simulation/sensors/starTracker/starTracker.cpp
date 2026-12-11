@@ -18,10 +18,14 @@ void StarTracker::reset(uint64_t currentSimNanos) {
         xmera::logging::get(this->modelTag)->error("starTracker.scStateInMsg was not linked.");
     }
 
+    // A new error model also clears the cached sample of the normal distribution
+    this->errorModel = GaussMarkov<3>(this->RNGSeed);
     this->errorModel.setPropMatrix(Eigen::Matrix3d::Identity());
     this->errorModel.setNoiseMatrix(this->PMatrix);
-    this->errorModel.setRNGSeed(this->RNGSeed);
     this->errorModel.setUpperBounds(this->walkBounds);
+
+    this->sensedValues = {};
+    this->previousSimTime = currentSimNanos;
 }
 
 /*!
