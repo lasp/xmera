@@ -9,12 +9,9 @@
 #include <architecture/messaging/messaging.h>
 #include <architecture/msgPayloadDef/SCStatesMsgPayload.h>
 #include <architecture/msgPayloadDef/STSensorMsgPayload.h>
-#include <architecture/utilities/eigenMRP.h>
 #include <architecture/utilities/gauss_markov.h>
-#include <architecture/utilities/macroDefinitions.h>
 
 #include <Eigen/Dense>
-#include <vector>
 
 /*! @brief star tracker class */
 class StarTracker : public SysModel {

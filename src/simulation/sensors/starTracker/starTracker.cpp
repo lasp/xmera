@@ -5,8 +5,6 @@
 #include "starTracker.h"
 
 #include <architecture/utilities/eigenSupport.h>
-#include <architecture/utilities/gauss_markov.h>
-#include <architecture/utilities/linearAlgebra.h>
 #include <architecture/utilities/logging.h>
 #include <architecture/utilities/macroDefinitions.h>
 #include <architecture/utilities/rigidBodyKinematics.hpp>
