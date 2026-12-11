@@ -62,3 +62,6 @@ For example::
     tracker.dcm_CB = dcm_CB
     tracker.PMatrix = np.diag([sigma, sigma, sigma])
     tracker.walkBounds = [bound, bound, bound]
+
+The reset method makes a new error model from ``RNGSeed`` and sets the previous output to zero. Thus, each run after a
+reset starts with the same noise sequence.
