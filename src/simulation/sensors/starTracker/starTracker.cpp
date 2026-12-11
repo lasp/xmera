@@ -40,19 +40,18 @@ void StarTracker::applySensorErrors(Eigen::Vector3d const &sigma_BN, Eigen::Vect
     this->betaPrevious_CN = cArrayToEigenVector(this->sensedValues.qInrtl2Case);
 
     Eigen::Vector3d const sigmaSensed = addMrp(sigma_BN, prvToMrp(navErrors));
-    this->computeQuaternion(&sigmaSensed, &this->sensedValues);
+    eigenVectorToCArray(this->computeQuaternion(sigmaSensed), this->sensedValues.qInrtl2Case);
 }
 
 /*!
     compute quaternion from MRPs
-    @param sigma
-    @param sensorValues
+    @param sigma_BN
+    @return beta_CN
  */
-void StarTracker::computeQuaternion(Eigen::Vector3d const* sigma, STSensorMsgPayload* sensorValues) const {
-    Eigen::Matrix3d const dcm_BN = mrpToDcm(*sigma);       // inertial to body frame
+Eigen::Vector4d StarTracker::computeQuaternion(Eigen::Vector3d const &sigma_BN) const {
+    Eigen::Matrix3d const dcm_BN = mrpToDcm(sigma_BN);     // inertial to body frame
     Eigen::Matrix3d const dcm_CN = this->dcm_CB * dcm_BN;  // inertial to case frame
-    Eigen::Vector4d const beta_CN = dcmToEp(dcm_CN);
-    eigenVectorToCArray(beta_CN, sensorValues->qInrtl2Case);
+    return dcmToEp(dcm_CN);
 }
 
 /*!

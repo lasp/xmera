@@ -21,7 +21,7 @@ public:
     void writeOutputMessages(uint64_t currentSimNanos);
     Eigen::Vector3d computeSensorErrors();
     void applySensorErrors(Eigen::Vector3d const &sigma_BN, Eigen::Vector3d const &navErrors);
-    void computeQuaternion(Eigen::Vector3d const* sigma, STSensorMsgPayload* sensorValue) const;
+    Eigen::Vector4d computeQuaternion(Eigen::Vector3d const &sigma_BN) const;
     void computeAngularVelocity(uint64_t currentSimNanos);
     void setDcmCB(Eigen::Matrix3d const &dcm_CB);
     void setPMatrix(Eigen::Matrix3d const &PMatrix);
