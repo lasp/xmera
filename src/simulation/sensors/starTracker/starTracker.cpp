@@ -49,12 +49,10 @@ void StarTracker::computeSensorErrors() {
 void StarTracker::applySensorErrors() {
     this->mrpErrors = prvToMrp(this->navErrors);
 
-    Eigen::Vector3d sigmaSensed;
-    sigmaSensed = addMrp(cArrayToEigenVector(this->scState.sigma_BN), this->mrpErrors);
-
     // Save the previous sensed quaternion before computing the current sensed quaternion
     this->betaPrevious_CN = cArrayToEigenVector(this->sensedValues.qInrtl2Case);
 
+    Eigen::Vector3d const sigmaSensed = addMrp(cArrayToEigenVector(this->scState.sigma_BN), this->mrpErrors);
     this->computeQuaternion(&sigmaSensed, &this->sensedValues);
     this->sensedValues.timeTag = this->sensorTimeTag;
 }
@@ -64,33 +62,28 @@ void StarTracker::applySensorErrors() {
     @param sigma
     @param sensorValues
  */
-void StarTracker::computeQuaternion(Eigen::Vector3d* sigma, STSensorMsgPayload* sensorValues) {
-    Eigen::Matrix3d dcm_BN; /* dcm, inertial to body frame */
-    dcm_BN = mrpToDcm(*sigma);
-
-    Eigen::Matrix3d dcm_CN; /* dcm, inertial to case frame */
-    dcm_CN = this->dcm_CB * dcm_BN;
-
-    Eigen::Vector4d beta_CN = dcmToEp(dcm_CN);
+void StarTracker::computeQuaternion(Eigen::Vector3d const* sigma, STSensorMsgPayload* sensorValues) const {
+    Eigen::Matrix3d const dcm_BN = mrpToDcm(*sigma);       // inertial to body frame
+    Eigen::Matrix3d const dcm_CN = this->dcm_CB * dcm_BN;  // inertial to case frame
+    Eigen::Vector4d const beta_CN = dcmToEp(dcm_CN);
     eigenVectorToCArray(beta_CN, sensorValues->qInrtl2Case);
 }
 
 /*!
     compute platform angular velocity from sensed quaternions
  */
-void StarTracker::computeAngularVelocity(uint64_t currentSimNanos) {
-    Eigen::Vector4d beta_CN = cArrayToEigenVector(this->sensedValues.qInrtl2Case);
+void StarTracker::computeAngularVelocity(uint64_t const currentSimNanos) {
+    Eigen::Vector4d const beta_CN = cArrayToEigenVector(this->sensedValues.qInrtl2Case);
 
     // Determine betaDot_CN
     Eigen::Vector4d betaDot_CN = Eigen::Vector4d::Zero();
     if (currentSimNanos != this->previousSimTime) {
-        double dt = (currentSimNanos - this->previousSimTime) * NANO2SEC;
+        double const dt = (currentSimNanos - this->previousSimTime) * NANO2SEC;
         betaDot_CN = (beta_CN - this->betaPrevious_CN) / dt;
     }
 
-    Eigen::Matrix<double, 3, 4> bInv = binvEp(beta_CN);
-
-    Eigen::Vector3d omega_CN_C = 2 * bInv * betaDot_CN;
+    Eigen::Matrix<double, 3, 4> const bInv = binvEp(beta_CN);
+    Eigen::Vector3d const omega_CN_C = 2 * bInv * betaDot_CN;
     eigenVectorToCArray(omega_CN_C, this->sensedValues.omega_CN_C);
 }
 
@@ -99,14 +92,14 @@ void StarTracker::computeAngularVelocity(uint64_t currentSimNanos) {
  */
 void StarTracker::computeTrueOutput() {
     this->trueValues.timeTag = this->sensorTimeTag;
-    Eigen::Vector3d sigma_BN = cArrayToEigenVector(this->scState.sigma_BN);
+    Eigen::Vector3d const sigma_BN = cArrayToEigenVector(this->scState.sigma_BN);
     this->computeQuaternion(&sigma_BN, &this->trueValues);
 }
 
 /*!
     write output messages
  */
-void StarTracker::writeOutputMessages(uint64_t currentSimNanos) {
+void StarTracker::writeOutputMessages(uint64_t const currentSimNanos) {
     this->sensedValues.timeTag = currentSimNanos * NANO2SEC;
     this->sensorOutMsg.write(this->sensedValues, this->moduleID, currentSimNanos);
 }
@@ -114,7 +107,7 @@ void StarTracker::writeOutputMessages(uint64_t currentSimNanos) {
 /*!
     update module states
  */
-void StarTracker::updateState(uint64_t currentSimNanos) {
+void StarTracker::updateState(uint64_t const currentSimNanos) {
     this->readInputMessages();
     this->computeSensorErrors();
     this->computeTrueOutput();
