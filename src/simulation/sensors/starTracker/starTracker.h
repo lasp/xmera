@@ -19,8 +19,6 @@
 /*! @brief star tracker class */
 class StarTracker : public SysModel {
 public:
-    StarTracker();
-
     void updateState(uint64_t currentSimNanos);
     void reset(uint64_t CurrentClock);
     void readInputMessages();

@@ -11,10 +11,6 @@
 #include <architecture/utilities/macroDefinitions.h>
 #include <architecture/utilities/rigidBodyKinematics.hpp>
 
-StarTracker::StarTracker() {
-    this->errorModel = GaussMarkov<3>(this->RNGSeed);
-}
-
 /*! This method is used to reset the module.
  @param currentSimNanos The current simulation time from the architecture
  @return void */
