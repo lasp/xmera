@@ -33,6 +33,7 @@ void StarTracker::reset(uint64_t currentSimNanos) {
         xmera::logging::get(this->modelTag)->error("Your walkbounds is not size 3. Quitting");
         return;
     }
+    this->errorModel.setPropMatrix(this->AMatrix);
     this->errorModel.setNoiseMatrix(this->PMatrix);
     this->errorModel.setRNGSeed(this->RNGSeed);
     this->errorModel.setUpperBounds(this->walkBounds);
@@ -50,7 +51,6 @@ void StarTracker::readInputMessages() {
    compute sensor errors
  */
 void StarTracker::computeSensorErrors() {
-    this->errorModel.setPropMatrix(this->AMatrix);
     this->errorModel.computeNextState();
     this->navErrors = this->errorModel.getCurrentState();
 }
