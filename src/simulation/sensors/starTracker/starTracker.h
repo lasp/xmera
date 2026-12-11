@@ -20,9 +20,9 @@
 class StarTracker : public SysModel {
 public:
     void updateState(uint64_t currentSimNanos);
-    void reset(uint64_t CurrentClock);
+    void reset(uint64_t currentSimNanos);
     void readInputMessages();
-    void writeOutputMessages(uint64_t Clock);
+    void writeOutputMessages(uint64_t currentSimNanos);
     void computeSensorErrors();
     void applySensorErrors();
     void computeTrueOutput();
