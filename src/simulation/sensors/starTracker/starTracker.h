@@ -18,12 +18,6 @@ class StarTracker : public SysModel {
 public:
     void updateState(uint64_t currentSimNanos) override;
     void reset(uint64_t currentSimNanos) override;
-    void
-    writeOutputMessages(Eigen::Vector4d const &beta_CN, Eigen::Vector3d const &omega_CN_C, uint64_t currentSimNanos);
-    Eigen::Vector3d computeSensorErrors();
-    static Eigen::Vector3d applySensorErrors(Eigen::Vector3d const &sigma_BN, Eigen::Vector3d const &navErrors);
-    Eigen::Vector4d computeQuaternion(Eigen::Vector3d const &sigma_BN) const;
-    Eigen::Vector3d computeAngularVelocity(Eigen::Vector4d const &beta_CN, uint64_t currentSimNanos) const;
     void setDcmCB(Eigen::Matrix3d const &dcm_CB);
     void setPMatrix(Eigen::Matrix3d const &PMatrix);
     void setWalkBounds(Eigen::Vector3d const &walkBounds);
@@ -34,8 +28,14 @@ public:
     ReadFunctor<SCStatesMsgPayload> scStateInMsg;  //!< Sc input state message
     Message<STSensorMsgPayload> sensorOutMsg;      //!< Sensor output state message
 
-
 private:
+    Eigen::Vector3d computeSensorErrors();
+    static Eigen::Vector3d applySensorErrors(Eigen::Vector3d const &sigma_BN, Eigen::Vector3d const &navErrors);
+    Eigen::Vector4d computeQuaternion(Eigen::Vector3d const &sigma_BN) const;
+    Eigen::Vector3d computeAngularVelocity(Eigen::Vector4d const &beta_CN, uint64_t currentSimNanos) const;
+    void
+    writeOutputMessages(Eigen::Vector4d const &beta_CN, Eigen::Vector3d const &omega_CN_C, uint64_t currentSimNanos);
+
     Eigen::Matrix3d PMatrix{Eigen::Matrix3d::Zero()};     //!< Matrix square root of the error covariance
     Eigen::Vector3d walkBounds{Eigen::Vector3d::Zero()};  //!< "3-sigma" errors to permit for states
     Eigen::Matrix3d dcm_CB{Eigen::Matrix3d::Identity()};  //!< Transformation matrix from body to case
