@@ -18,8 +18,7 @@ void StarTracker::reset(uint64_t currentSimNanos) {
         xmera::logging::get(this->modelTag)->error("starTracker.scStateInMsg was not linked.");
     }
 
-    this->AMatrix.setIdentity();
-    this->errorModel.setPropMatrix(this->AMatrix);
+    this->errorModel.setPropMatrix(Eigen::Matrix3d::Identity());
     this->errorModel.setNoiseMatrix(this->PMatrix);
     this->errorModel.setRNGSeed(this->RNGSeed);
     this->errorModel.setUpperBounds(this->walkBounds);

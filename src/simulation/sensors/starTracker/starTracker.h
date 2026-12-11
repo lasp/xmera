@@ -42,10 +42,9 @@ private:
     Eigen::Matrix3d dcm_CB{Eigen::Matrix3d::Identity()};  //!< Transformation matrix from body to case
     STSensorMsgPayload sensedValues{};                    //!< Total measurement including perturbations
     Eigen::Vector3d mrpErrors{Eigen::Vector3d::Zero()};   //!< Errors to apply to the input MRP set
-    SCStatesMsgPayload scState{};                      //!< Module variable where the input State Data message is stored
-    Eigen::Matrix3d AMatrix{Eigen::Matrix3d::Zero()};  //!< AMatrix that we use for error propagation
-    GaussMarkov<3> errorModel;                         //!< Gauss-markov error states
-    uint64_t previousSimTime = 0;                      //!< [ns] Previous sim time
+    SCStatesMsgPayload scState{};  //!< Module variable where the input State Data message is stored
+    GaussMarkov<3> errorModel;     //!< Gauss-markov error states
+    uint64_t previousSimTime = 0;  //!< [ns] Previous sim time
     Eigen::Vector4d betaPrevious_CN{
         1.0,
         0.0,
