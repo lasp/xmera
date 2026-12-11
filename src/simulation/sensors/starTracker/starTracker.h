@@ -18,10 +18,9 @@ class StarTracker : public SysModel {
 public:
     void updateState(uint64_t currentSimNanos) override;
     void reset(uint64_t currentSimNanos) override;
-    void readInputMessages();
     void writeOutputMessages(uint64_t currentSimNanos);
     Eigen::Vector3d computeSensorErrors();
-    void applySensorErrors(Eigen::Vector3d const &navErrors);
+    void applySensorErrors(Eigen::Vector3d const &sigma_BN, Eigen::Vector3d const &navErrors);
     void computeQuaternion(Eigen::Vector3d const* sigma, STSensorMsgPayload* sensorValue) const;
     void computeAngularVelocity(uint64_t currentSimNanos);
     void setDcmCB(Eigen::Matrix3d const &dcm_CB);
@@ -40,9 +39,8 @@ private:
     Eigen::Vector3d walkBounds{Eigen::Vector3d::Zero()};  //!< "3-sigma" errors to permit for states
     Eigen::Matrix3d dcm_CB{Eigen::Matrix3d::Identity()};  //!< Transformation matrix from body to case
     STSensorMsgPayload sensedValues{};                    //!< Total measurement including perturbations
-    SCStatesMsgPayload scState{};  //!< Module variable where the input State Data message is stored
-    GaussMarkov<3> errorModel;     //!< Gauss-markov error states
-    uint64_t previousSimTime = 0;  //!< [ns] Previous sim time
+    GaussMarkov<3> errorModel;                            //!< Gauss-markov error states
+    uint64_t previousSimTime = 0;                         //!< [ns] Previous sim time
     Eigen::Vector4d betaPrevious_CN{
         1.0,
         0.0,

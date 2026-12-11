@@ -25,13 +25,6 @@ void StarTracker::reset(uint64_t currentSimNanos) {
 }
 
 /*!
-    read input messages
- */
-void StarTracker::readInputMessages() {
-    this->scState = this->scStateInMsg();
-}
-
-/*!
    compute sensor errors
  */
 Eigen::Vector3d StarTracker::computeSensorErrors() {
@@ -42,11 +35,11 @@ Eigen::Vector3d StarTracker::computeSensorErrors() {
 /*!
    apply sensor errors
  */
-void StarTracker::applySensorErrors(Eigen::Vector3d const &navErrors) {
+void StarTracker::applySensorErrors(Eigen::Vector3d const &sigma_BN, Eigen::Vector3d const &navErrors) {
     // Save the previous sensed quaternion before computing the current sensed quaternion
     this->betaPrevious_CN = cArrayToEigenVector(this->sensedValues.qInrtl2Case);
 
-    Eigen::Vector3d const sigmaSensed = addMrp(cArrayToEigenVector(this->scState.sigma_BN), prvToMrp(navErrors));
+    Eigen::Vector3d const sigmaSensed = addMrp(sigma_BN, prvToMrp(navErrors));
     this->computeQuaternion(&sigmaSensed, &this->sensedValues);
 }
 
@@ -92,9 +85,9 @@ void StarTracker::writeOutputMessages(uint64_t const currentSimNanos) {
     update module states
  */
 void StarTracker::updateState(uint64_t const currentSimNanos) {
-    this->readInputMessages();
+    SCStatesMsgPayload const &scState = this->scStateInMsg();
     Eigen::Vector3d const navErrors = this->computeSensorErrors();
-    this->applySensorErrors(navErrors);
+    this->applySensorErrors(cArrayToEigenVector(scState.sigma_BN), navErrors);
     this->computeAngularVelocity(currentSimNanos);
     this->writeOutputMessages(currentSimNanos);
     this->previousSimTime = currentSimNanos;
