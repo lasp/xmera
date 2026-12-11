@@ -86,15 +86,6 @@ void StarTracker::computeAngularVelocity(uint64_t const currentSimNanos) {
 }
 
 /*!
-    compute true output values
- */
-void StarTracker::computeTrueOutput() {
-    this->trueValues.timeTag = this->sensorTimeTag;
-    Eigen::Vector3d const sigma_BN = cArrayToEigenVector(this->scState.sigma_BN);
-    this->computeQuaternion(&sigma_BN, &this->trueValues);
-}
-
-/*!
     write output messages
  */
 void StarTracker::writeOutputMessages(uint64_t const currentSimNanos) {
@@ -108,7 +99,6 @@ void StarTracker::writeOutputMessages(uint64_t const currentSimNanos) {
 void StarTracker::updateState(uint64_t const currentSimNanos) {
     this->readInputMessages();
     this->computeSensorErrors();
-    this->computeTrueOutput();
     this->applySensorErrors();
     this->computeAngularVelocity(currentSimNanos);
     this->writeOutputMessages(currentSimNanos);
