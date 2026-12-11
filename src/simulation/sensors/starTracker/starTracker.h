@@ -20,8 +20,8 @@ public:
     void reset(uint64_t currentSimNanos) override;
     void readInputMessages();
     void writeOutputMessages(uint64_t currentSimNanos);
-    void computeSensorErrors();
-    void applySensorErrors();
+    Eigen::Vector3d computeSensorErrors();
+    void applySensorErrors(Eigen::Vector3d const &navErrors);
     void computeQuaternion(Eigen::Vector3d const* sigma, STSensorMsgPayload* sensorValue) const;
     void computeAngularVelocity(uint64_t currentSimNanos);
     void setDcmCB(Eigen::Matrix3d const &dcm_CB);
@@ -38,10 +38,8 @@ public:
 private:
     Eigen::Matrix3d PMatrix{Eigen::Matrix3d::Zero()};     //!< Matrix square root of the error covariance
     Eigen::Vector3d walkBounds{Eigen::Vector3d::Zero()};  //!< "3-sigma" errors to permit for states
-    Eigen::Vector3d navErrors{Eigen::Vector3d::Zero()};   //!< Current navigation errors applied to truth
     Eigen::Matrix3d dcm_CB{Eigen::Matrix3d::Identity()};  //!< Transformation matrix from body to case
     STSensorMsgPayload sensedValues{};                    //!< Total measurement including perturbations
-    Eigen::Vector3d mrpErrors{Eigen::Vector3d::Zero()};   //!< Errors to apply to the input MRP set
     SCStatesMsgPayload scState{};  //!< Module variable where the input State Data message is stored
     GaussMarkov<3> errorModel;     //!< Gauss-markov error states
     uint64_t previousSimTime = 0;  //!< [ns] Previous sim time
