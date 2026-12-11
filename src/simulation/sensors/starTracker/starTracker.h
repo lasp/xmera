@@ -19,8 +19,8 @@
 /*! @brief star tracker class */
 class StarTracker : public SysModel {
 public:
-    void updateState(uint64_t currentSimNanos);
-    void reset(uint64_t currentSimNanos);
+    void updateState(uint64_t currentSimNanos) override;
+    void reset(uint64_t currentSimNanos) override;
     void readInputMessages();
     void writeOutputMessages(uint64_t currentSimNanos);
     void computeSensorErrors();
