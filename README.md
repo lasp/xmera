@@ -7,11 +7,11 @@
 ### How do I get set up?
 The following links contain installation instructions for the supported platforms:
 
-- [Setup a macOS Development Environment](docs/source/install/installOnMacOS.rst)
+- [Setup a macOS Development Environment](docs/source/install/macos-development-environment.rst)
 
-- [Setup a Linux Development Environment](docs/source/install/installOnLinux.rst)
+- [Setup a Linux Development Environment](docs/source/install/linux-development-environment.rst)
 
-- [Setup a Windows Development Environment](docs/source/install/installOnWindows.rst)
+- [Setup a Windows Development Environment](docs/source/install/windows-development-environment.rst)
 
 
 
