@@ -28,6 +28,7 @@ On a new Linux (assuming Ubuntu 24.04) system various developer packages and sup
    apt-get update
    apt-get install git
    apt-get install build-essential
+   apt-get install cmake
    apt-get install pkgconf
    apt-get install python3
    apt-get install python3-dev
@@ -83,13 +84,6 @@ Deactivate the virtual environment to return to the normal command line environm
 .. code-block:: console
 
     deactivate
-
-CMake: You can install cmake using pip3.  This makes it easy to overcome limitations of which version of ``cmake`` the
-``apt-get`` command provides
-
-.. code-block:: console
-
-    pip3 install cmake
 
 Build The Project
 -----------------
