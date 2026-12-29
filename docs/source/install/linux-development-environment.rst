@@ -78,6 +78,13 @@ Activate the virtual environment when building or running Xmera:
 
 After executing this step you will notice "(.venv)" prepended to your command prompt.
 
+Install the `pytest` module in the venv (needed to run the xmera
+tests). Make sure your venv is activated as described above, then run:
+
+.. code-block:: console
+
+    pip install pytest
+
 Deactivate the virtual environment to return to the normal command line environment:
 
 .. code-block:: console
