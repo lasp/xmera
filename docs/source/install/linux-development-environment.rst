@@ -29,6 +29,7 @@ On a new Linux (assuming Ubuntu 24.04) system various developer packages and sup
    apt-get install git
    apt-get install build-essential
    apt-get install cmake
+   apt-get install ninja-build
    apt-get install pkgconf
    apt-get install python3
    apt-get install python3-dev
