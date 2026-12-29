@@ -28,26 +28,21 @@ On a new Linux (assuming Ubuntu 24.04) system various developer packages and sup
    apt-get update
    apt-get install git
    apt-get install build-essential
+   apt-get install cmake
+   apt-get install ninja-build
    apt-get install pkgconf
    apt-get install python3
    apt-get install python3-dev
    apt-get install python3-pip
    apt-get install python3-setuptools
    apt-get install python3-tk
+   apt-get install python3-venv
    apt-get install swig
    python3 --version
 
-Python virtual environment with same version as Python. For example, python3.9-venv for python3.9.x
-
-.. code-block:: console
-
-    apt-get install python3.x-venv
-
-A C/C++ Compiler: This is included by default with most Linux systems (``gcc``), but is necessary to build Xmera.
-
 Xmera uses `vcpkg <https://vcpkg.io/en/>`_ for managing build dependencies
 
-Carry out steps 1-3 detailed in the `vcpkg documentation
+Carry out steps 1 and 2 detailed in the `vcpkg documentation
 <https://learn.microsoft.com/en-us/vcpkg/get_started/get-started?pivots=shell-bash>`_
 
 Setting up Python
@@ -83,21 +78,23 @@ Activate the virtual environment when building or running Xmera:
 
 After executing this step you will notice "(.venv)" prepended to your command prompt.
 
+Install the `pytest` module in the venv (needed to run the xmera
+tests). Make sure your venv is activated as described above, then run:
+
+.. code-block:: console
+
+    pip install pytest
+
 Deactivate the virtual environment to return to the normal command line environment:
 
 .. code-block:: console
 
     deactivate
 
-CMake: You can install cmake using pip3.  This makes it easy to overcome limitations of which version of ``cmake`` the
-``apt-get`` command provides
-
-.. code-block:: console
-
-    pip3 install cmake
-
 Build The Project
 -----------------
+Your venv should be activated to build and run xmera.
+
 When all the prerequisite installations are complete, the project can be built as follows
 
 .. code-block:: console
@@ -106,6 +103,7 @@ When all the prerequisite installations are complete, the project can be built a
     cmake --preset base
     cmake --build ../build --parallel
     CMAKE_INSTALL_MODE=REL_SYMLINK_OR_COPY cmake --install ../build --prefix ../dist
+    cd ..
     pip install -e .
 
 The project defines four CMake presets;
