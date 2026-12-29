@@ -34,14 +34,9 @@ On a new Linux (assuming Ubuntu 24.04) system various developer packages and sup
    apt-get install python3-pip
    apt-get install python3-setuptools
    apt-get install python3-tk
+   apt-get install python3-venv
    apt-get install swig
    python3 --version
-
-Python virtual environment with same version as Python. For example, python3.9-venv for python3.9.x
-
-.. code-block:: console
-
-    apt-get install python3.x-venv
 
 A C/C++ Compiler: This is included by default with most Linux systems (``gcc``), but is necessary to build Xmera.
 
