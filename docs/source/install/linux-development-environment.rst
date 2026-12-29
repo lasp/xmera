@@ -39,8 +39,6 @@ On a new Linux (assuming Ubuntu 24.04) system various developer packages and sup
    apt-get install swig
    python3 --version
 
-A C/C++ Compiler: This is included by default with most Linux systems (``gcc``), but is necessary to build Xmera.
-
 Xmera uses `vcpkg <https://vcpkg.io/en/>`_ for managing build dependencies
 
 Carry out steps 1-3 detailed in the `vcpkg documentation
