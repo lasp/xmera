@@ -42,7 +42,7 @@ On a new Linux (assuming Ubuntu 24.04) system various developer packages and sup
 
 Xmera uses `vcpkg <https://vcpkg.io/en/>`_ for managing build dependencies
 
-Carry out steps 1-3 detailed in the `vcpkg documentation
+Carry out steps 1 and 2 detailed in the `vcpkg documentation
 <https://learn.microsoft.com/en-us/vcpkg/get_started/get-started?pivots=shell-bash>`_
 
 Setting up Python
@@ -93,6 +93,8 @@ Deactivate the virtual environment to return to the normal command line environm
 
 Build The Project
 -----------------
+Your venv should be activated to build and run xmera.
+
 When all the prerequisite installations are complete, the project can be built as follows
 
 .. code-block:: console
@@ -101,6 +103,7 @@ When all the prerequisite installations are complete, the project can be built a
     cmake --preset base
     cmake --build ../build --parallel
     CMAKE_INSTALL_MODE=REL_SYMLINK_OR_COPY cmake --install ../build --prefix ../dist
+    cd ..
     pip install -e .
 
 The project defines four CMake presets;
